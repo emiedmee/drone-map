@@ -1357,9 +1357,9 @@ const cartoLight = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/
 // Initialize the map + set visible layers
 const layers = [
   osm,
-  geozoneLayer,
-  notamActiveGeozoneLayer,
-  notamNewGeozoneLayer,
+  // geozoneLayer, // FIXME: api moved, no longer accessible
+  // notamActiveGeozoneLayer, // FIXME: api moved, no longer accessible
+  // notamNewGeozoneLayer, // FIXME: api moved, no longer accessible
   railwayLayer,
   highVoltageLineLayer,
 ];
@@ -1384,8 +1384,8 @@ const baseMaps = {
   "Carto Light": cartoLight,
 };
 const overlayMaps = {
-  "No-Fly Zones": geozoneLayer,
-  "NOTAMS": notamActiveGeozoneLayer,
+  // "No-Fly Zones": geozoneLayer, // FIXME: api moved, no longer accessible
+  // "NOTAMS": notamActiveGeozoneLayer, // FIXME: api moved, no longer accessible
   "Railways": railwayLayer,
   "High-Voltage Lines": highVoltageLineLayer,
   "Cell Towers": cellTowerLayer,
@@ -1471,7 +1471,7 @@ const notamFutureControl = L.control.notamFuture({
   notamProcessor: notamProcessor,
   activeGeozonesLayer: notamActiveGeozoneLayer,
   newGeozonesLayer: notamNewGeozoneLayer,
-}).addTo(map);
+});//.addTo(map); // FIXME: api moved, no longer accessible
 
 // Sync notamGeozoneLayer to geozoneOverrideLayer and hide/show NotamFutureControl when layer is hidden/shown
 notamActiveGeozoneLayer.on("add", (event) => {
@@ -1545,6 +1545,7 @@ function buildOverpassQuery(filterString) {
   return encode("data", q);
 }
 
+// FIXME: api moved, no longer accessible
 async function getNotams() {
   var data;
 
@@ -1575,6 +1576,7 @@ async function getNotams() {
   return data;
 }
 
+// FIXME: api moved, no longer accessible
 async function getGeozones() {
   const response = await (await fetch(GEOZONE_URL)).json();
 
@@ -2101,7 +2103,10 @@ function processPopulationDensity(value) {
 }
 
 
-// Get Notam messages from cache or from online
+/**
+ * Get Notam messages from cache or from online
+ */
+function loadNotams() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2119,8 +2124,12 @@ datasetsDB.addJob({
     }
   },
 });
+}
 
-// Get Geozones from cache or from online
+/**
+ * Get Geozones from cache or from online
+*/
+function loadGeozones() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2138,8 +2147,12 @@ datasetsDB.addJob({
     }
   },
 });
+}
 
-// Get Railways from cache or from online
+/**
+ * Get Railways from cache or from online
+*/
+function loadRailways() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2157,8 +2170,12 @@ datasetsDB.addJob({
     }
   },
 });
+}
 
-// Get High-voltage lines from cache or from online
+/**
+ * Get High-voltage lines from cache or from online
+*/
+function loadHighVoltageLines() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2176,8 +2193,12 @@ datasetsDB.addJob({
     }
   },
 });
+}
 
-// Get Cell towers from cache or from online
+/**
+ * Get Cell towers from cache or from online
+*/
+function loadCellTowers() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2195,8 +2216,12 @@ datasetsDB.addJob({
     }
   },
 });
+}
 
-// Get Wind turbines from cache or from online
+/**
+ * Get Wind turbines from cache or from online
+*/
+function loadWindTurbines() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2214,8 +2239,12 @@ datasetsDB.addJob({
     }
   },
 });
+}
 
-// Get Obstacles from cache or from online
+/**
+ * Get Obstacles from cache or from online
+*/
+function loadObstacles() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2233,8 +2262,12 @@ datasetsDB.addJob({
     }
   },
 });
+}
 
-// Get Location names from cache or from online
+/**
+ * Get Location names from cache or from online
+*/
+function loadLocationNames() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2252,8 +2285,12 @@ datasetsDB.addJob({
     }
   },
 });
+}
 
-// Get Population density from cache or from online
+/**
+ * Get Population density from cache or from online
+*/
+function loadPopulationDensity() {
 datasetsDB.addJob({
   type: EJobType.GetDataset,
   params: {
@@ -2271,3 +2308,14 @@ datasetsDB.addJob({
     }
   },
 });
+}
+
+// loadNotams(); // FIXME: api moved, no longer accessible
+// loadGeozones(); // FIXME: api moved, no longer accessible
+loadRailways();
+loadHighVoltageLines();
+loadCellTowers();
+loadWindTurbines();
+loadObstacles();
+loadLocationNames();
+loadPopulationDensity();
