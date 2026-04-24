@@ -1545,6 +1545,41 @@ function buildOverpassQuery(filterString) {
   return encode("data", q);
 }
 
+async function timeout(ms) {
+  return new Promise(res => setTimeout(res, ms));
+}
+
+async function fetchRetry(url, method = "GET", body = null) {
+  var response;
+  if (method == "GET") {
+    response = await fetch(url);
+  } else {
+    response = await fetch(url, { method: method, body: body });
+  }
+
+  var status = response.status;
+  // Retry after random delay when rate limited
+  if (status == 429) { // 429 (Too Many Requests)
+    response = null;
+    
+    // OverPass has strict rate limits so try again later
+    var delay = 30 + Math.random() * 150; // 0.5 - 3 min delay
+    console.warn("Too Many Requests, trying again in " + Math.round(delay) + " seconds");
+    delay = delay * 1000;
+
+    await timeout(delay);
+
+    console.warn("Trying again");
+    if (method == "GET") {
+      response = fetch(url);
+    } else {
+      response = fetch(url, { method: method, body: body });
+    }
+  }
+
+  return response;
+}
+
 // FIXME: api moved, no longer accessible
 async function getNotams() {
   var data;
@@ -1552,7 +1587,7 @@ async function getNotams() {
   var res;
   var offset = 0;
   do {
-    res = await (await fetch(NOTAM_URL + "&resultOffset=" + offset)).json();
+    res = await (await fetchRetry(NOTAM_URL + "&resultOffset=" + offset)).json();
     if (!data) {
       data = res;
     } else if (res?.features.length) {
@@ -1578,7 +1613,7 @@ async function getNotams() {
 
 // FIXME: api moved, no longer accessible
 async function getGeozones() {
-  const response = await (await fetch(GEOZONE_URL)).json();
+  const response = await (await fetchRetry(GEOZONE_URL)).json();
 
   // Sort geozones descending by area
   // so the biggest one gets added first and is the bottom element
@@ -1607,7 +1642,7 @@ async function getGeozones() {
 }
 
 async function getRailways() {
-  const response = await (await fetch(RAILWAY_URL)).json();
+  const response = await (await fetchRetry(RAILWAY_URL)).json();
 
   // New object that will contain all the railway sections that are not deleted
   const geojson = { type: "FeatureCollection", features: [] };
@@ -1646,7 +1681,7 @@ async function getRailways() {
 async function getHighVoltageLines() {
   // Fetch data
   const q = buildOverpassQuery('way["power"="line"](area.belgie);');
-  const response = await (await fetch(OVERPASS_URL, { method: "POST", body: q })).json();
+  const response = await (await fetchRetry(OVERPASS_URL, "POST", q)).json();
   const geojson = osmtogeojson(response, { flatProperties: true });
 
   // Strip non-essential data
@@ -1672,7 +1707,7 @@ async function getHighVoltageLines() {
 async function getCellTowers() {
   // Fetch data
   const q = buildOverpassQuery('( node["ref:BE:BIPT"](area.belgie); node["communication:gsm-r"]["operator"="Infrabel"](area.belgie); node["tower:type"="communication"](area.belgie); );');
-  const response = await (await fetch(OVERPASS_URL, { method: "POST", body: q })).json();
+  const response = await (await fetchRetry(OVERPASS_URL, "POST", q)).json();
   const geojson = osmtogeojson(response, { flatProperties: true });
 
   // Strip non-essential data
@@ -1710,7 +1745,7 @@ async function getCellTowers() {
 async function getWindTurbines() {
   // Fetch data
   const q = buildOverpassQuery('node["generator:source"="wind"](area.belgie);');
-  const response = await (await fetch(OVERPASS_URL, { method: "POST", body: q })).json();
+  const response = await (await fetchRetry(OVERPASS_URL, "POST", q)).json();
   const geojson = osmtogeojson(response, { flatProperties: true });
 
   // Strip non-essential data
@@ -1753,7 +1788,7 @@ async function getObstacles() {
    */
   // Fetch data
   const q1 = buildOverpassQuery('nw["man_made"="tower"](area.belgie);');
-  const response1 = await (await fetch(OVERPASS_URL, { method: "POST", body: q1 })).json();
+  const response1 = await (await fetchRetry(OVERPASS_URL, "POST", q1)).json();
   const geojson1 = osmtogeojson(response1, { flatProperties: true });
 
   // Combine individual results
@@ -1783,7 +1818,7 @@ async function getObstacles() {
     ');'
   ];
   const q2 = buildOverpassQuery(str2.join(' '));
-  const response2 = await (await fetch(OVERPASS_URL, { method: "POST", body: q2 })).json();
+  const response2 = await (await fetchRetry(OVERPASS_URL, "POST", q2)).json();
   const geojson2 = osmtogeojson(response2, { flatProperties: true });
 
   // Combine individual results
@@ -1881,7 +1916,7 @@ async function getLocationNames() {
     ');'
   ]
   const q = buildOverpassQuery(str.join(' '));
-  const response = await (await fetch(OVERPASS_URL, { method: "POST", body: q })).json();
+  const response = await (await fetchRetry(OVERPASS_URL, "POST", q)).json();
   const geojson = osmtogeojson(response, { flatProperties: true });
 
   // Strip non-essential data
@@ -1903,7 +1938,7 @@ async function getLocationNames() {
    */
   // Fetch data
   const q2 = buildOverpassQuery('( node["railway"="halt"]["operator"="NMBS/SNCB"](area.belgie); node["railway"="station"]["operator"="NMBS/SNCB"](area.belgie); );');
-  const response2 = await (await fetch(OVERPASS_URL, { method: "POST", body: q2 })).json();
+  const response2 = await (await fetchRetry(OVERPASS_URL, "POST", q2)).json();
   const geojson2 = osmtogeojson(response2, { flatProperties: true });
 
   // Strip non-essential data
@@ -1944,7 +1979,7 @@ async function getPopulationDensity() {
   var res;
   var offset = 0;
   do {
-    res = await (await fetch(POPULATION_DENSITY_URL + "&resultOffset=" + offset)).json();
+    res = await (await fetchRetry(POPULATION_DENSITY_URL + "&resultOffset=" + offset)).json();
     if (res?.features.length) {
       offset += res.features.length;
       data.features = data.features.concat(res.features);
