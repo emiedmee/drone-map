@@ -135,7 +135,7 @@ class SurfaceHeightManager {
     ];
     const response = await (await fetch(url.join("&"))).json();
 
-    const height = response?.features?.at(0)?.properties["Pixel Value"];
+    const height = response?.features?.at(0)?.properties["PixelValue"];
     if (!height || height == undefined || height == "NoData" || parseFloat(height) === NaN) {
       return null;
     } else {
