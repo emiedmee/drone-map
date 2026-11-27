@@ -613,7 +613,7 @@ L.Control.EditControl = L.Control.extend({
   },
 
   onAdd: function (map) {
-    var container = L.DomUtil.create("div", "leaflet-control leaflet-bar");
+    var container = L.DomUtil.create("div", "leaflet-bar leaflet-control");
     L.DomEvent.disableClickPropagation(container); // Prevent drawing when clicking on control
 
     var link = L.DomUtil.create("a", "", container);
@@ -664,6 +664,10 @@ map.addControl(new L.Control.NewLineControl());
 map.addControl(new L.Control.NewCircleControl());
 map.addControl(new L.Control.NewPolygonControl());
 
+
+// Manipulating drawn shapes
+
+// editable:enable and editable:disable fired by toggleEdit(), enableEdit(), disableEdit()
 map.editTools.on("editable:enable", function (event) {
   if (this.currentPolygon) {
     this.currentPolygon.disableEdit();
@@ -825,7 +829,7 @@ function addTooltip() {
     tooltip.innerHTML = "Click on the map to start a polygon.";
   } else if (map.editTools.currentPolygon instanceof L.Circle) {
     // Circle
-    tooltip.innerHTML = "Click and drag on the map to draw a circle.";
+    tooltip.innerHTML = "Click (hold) and drag on the map to draw a circle.";
   } else {
     // Line - default
     tooltip.innerHTML = "Click on the map to start a line.";
@@ -872,13 +876,12 @@ map.on("editable:drawing:click", updateTooltip);
 // Drawing info box
 L.Control.DrawingInfoControl = L.Control.extend({
   options: {
-    position: "bottomleft",
+    position: "bottomright",
   },
 
   onAdd: function (map) {
-    var container = L.DomUtil.create("div", "control-drawing-info info");
+    var container = L.DomUtil.create("div", "control-drawing-info");
 
-    this.infoContentShow = "";
     this.infoContentShow = "<b>Drawing information:</b>";
     this.infoContentShow += "<br>&nbsp;\u2022 Click one of the icons to start drawing.";
     this.infoContentShow += "<br>&nbsp;\u2022 Press <kbd>esc</kbd> to cancel drawing.";
@@ -893,17 +896,20 @@ L.Control.DrawingInfoControl = L.Control.extend({
     this.infoContentShow += "<br>&nbsp;\u2022 <kbd>Ctrl</kbd>+click on end of line to continue drawing.";
     this.infoContentShow += "<br>&nbsp;\u2022 <kbd>Shift</kbd>+click on shape to delete it.";
 
-    this.infoContentHidden = '<center><b>Draw<br>Info</b></center>';
+    this.infoContentHidden = "<center><b>Draw<br>Info</b></center>";
 
-    this.info = L.DomUtil.create("label", "", container);
+    this.info = L.DomUtil.create("span", "", container);
+    this.info.title = "Show Draw Info";
     this.info.innerHTML = this.infoContentHidden;
 
     this.show = false;
     L.DomEvent.on(container, "click", function (event) {
       this.show = !this.show;
       if (this.show) {
+        this.info.title = "Hide Draw Info";
         this.info.innerHTML = this.infoContentShow;
       } else {
+        this.info.title = "Show Draw Info";
         this.info.innerHTML = this.infoContentHidden;
       }
     }, this);
@@ -912,7 +918,7 @@ L.Control.DrawingInfoControl = L.Control.extend({
   },
 });
 
-map.addControl(new L.Control.DrawingInfoControl({ position: "bottomright" }));
+map.addControl(new L.Control.DrawingInfoControl());
 
 
 // Buffer layer visibility control

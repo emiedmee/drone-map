@@ -27,13 +27,6 @@ main {
   height: 100%;
 }
 
-.control-drawing-info {
-  background-color: white;
-  padding: 6px;
-  font-size: var(--font-size);
-  overflow-x: hidden;
-}
-
 #tooltip {
   display: none;
   position: absolute;
@@ -44,6 +37,18 @@ main {
   border: 1px dashed #999999;
   font-size: var(--font-size);
   z-index: 1000;
+}
+
+.control-drawing-info {
+  min-width: 54px;
+  min-height: 54px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+  font-size: var(--font-size);
+  overflow-x: hidden;
+  cursor: pointer;
 }
 
 .leaflet-control a img {
@@ -122,12 +127,4 @@ main {
   :root {
     --sidebar-width: 100vw;
   }
-}
-
-.info {
-  padding: 6px;
-  background: white;
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
-  border-radius: 5px;
 }
