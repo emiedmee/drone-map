@@ -2,10 +2,12 @@
 <html lang="en">
 
 <head>
-  <title>Buffers</title>
+  <title>Drone Map + Buffers</title>
   <meta charset="UTF-8" />
   <meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="Keywords" content="" />
+  <meta name="Description" content="" />
   <base href=".">
   <link rel="apple-touch-icon" sizes="144x144" href="img/favicon.svg" />
   <link rel="icon" type="image/png" sizes="144x144" href="img/favicon.svg" />
@@ -29,11 +31,32 @@
   <script src="https://unpkg.com/@zip.js/zip.js@2.7.54/dist/zip.min.js" crossorigin="anonymous"
           integrity="sha384-P0sEeG9+kwLV2EIHaxF6LLVvAbsOyqx6W6+oQ+BesvxDVdW0Pbwvw1fytpEiVLIB"></script>
 
+          <script src="https://unpkg.com/osmtogeojson@3.0.0-beta.5/osmtogeojson.js" crossorigin="anonymous"
+          integrity="sha384-tTiYm9s5Tt30ywZxrSi/qrGDW6YATzri9KQVgNi96KVkzwqRLQWzh/G2ri2QTaz1"></script>
+  <script src="https://unpkg.com/proj4@2.15.0/dist/proj4.js" crossorigin="anonymous"
+          integrity="sha384-xW3INKRIuZiGkhth61Bh5nbna+3oHENli5N2RUsGhI1IuqEnzYMJK9EGgdUVtwo+"></script>
+  <script src="https://unpkg.com/leaflet-event-forwarder@0.0.3/dist/leaflet-event-forwarder.js" crossorigin="anonymous"
+          integrity="sha384-u25X6CpmybeGrpDgsj5GZETdMrBltnUpApG3+xW8fb3GmN7jltIzXof4DuEx1o+l"></script>
+
+  <script src="scripts/DBDatasets.js"></script>
+  <script src="scripts/LocationSearchBar.js"></script>
+  <script src="scripts/NotamProcessor.js"></script>
+  <script src="scripts/SurfaceHeightManager.js"></script>
   <script async defer src="index.js" type="text/javascript"></script>
 </head>
 
 <body>
   <main>
+    <div id="location-search">
+      <div>
+        <input id="location-search-bar" type="text" placeholder="Search for a location" />
+        <svg id="location-search-clear" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">
+          <line x1="0" y1="0" x2="10" y2="10" />
+          <line x1="0" y1="10" x2="10" y2="0" />
+        </svg>
+      </div>
+      <div id="location-search-results" class="hidden disable-scrollbars"></div>
+    </div>
     <div id="map"></div>
   </main>
   <div id="sidebar">
