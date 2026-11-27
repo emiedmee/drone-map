@@ -2074,7 +2074,7 @@ setTimeout(() => {
       position: "topleft",
       callback: map.editTools.startPolyline,
       kind: "line",
-      html: '<img src="../img/vector-line.svg" alt="Line">',
+      html: '<img src="img/vector-line.svg" alt="Line">',
     },
   });
 
@@ -2083,7 +2083,7 @@ setTimeout(() => {
       position: "topleft",
       callback: map.editTools.startCircle,
       kind: "circle",
-      html: '<img src="../img/vector-circle.svg" alt="Circle">',
+      html: '<img src="img/vector-circle.svg" alt="Circle">',
     },
   });
 
@@ -2092,7 +2092,7 @@ setTimeout(() => {
       position: "topleft",
       callback: map.editTools.startPolygon,
       kind: "polygon",
-      html: '<img src="../img/draw-polygon.svg" alt="Polygon">',
+      html: '<img src="img/draw-polygon.svg" alt="Polygon">',
     },
   });
 
@@ -2386,7 +2386,7 @@ L.Control.BuffersVisibilityControl = L.Control.extend({
     this.link.title = "Hide buffer layers";
 
     this.img = L.DomUtil.create("img", "", this.link);
-    this.img.src = "../img/eye.svg";
+    this.img.src = "img/eye.svg";
     this.img.alt = "Hide";
 
     L.DomEvent.on(this.link, "click", function (event) {
@@ -2398,7 +2398,7 @@ L.Control.BuffersVisibilityControl = L.Control.extend({
         this.bufferLayer.removeFrom(_map);
 
         this.link.title = "Show buffer layers";
-        this.img.src = "../img/eye-slash.svg";
+        this.img.src = "img/eye-slash.svg";
         this.img.alt = "Show";
       } else {
         // Show buffer layers
@@ -2410,7 +2410,7 @@ L.Control.BuffersVisibilityControl = L.Control.extend({
         this.flightLayer.bringToFront();
 
         this.link.title = "Hide buffer layers";
-        this.img.src = "../img/eye.svg";
+        this.img.src = "img/eye.svg";
         this.img.alt = "Hide";
       }
       this.visible = !this.visible;
@@ -3585,7 +3585,7 @@ L.Control.SettingsSidebarControl = L.Control.extend({
     this.link.title = "Close sidebar";
 
     this.img = L.DomUtil.create("img", "", this.link);
-    this.img.src = "../img/gear.svg";
+    this.img.src = "img/gear.svg";
     this.img.alt = "Close";
 
     L.DomEvent.on(this.link, "click", function (event) {
