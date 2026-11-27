@@ -39,12 +39,29 @@
 const DEFAULT_fileName = "flight plan";
 const DEFAULT_fileType = "kml";
 const DEFAULT_extendToGround = true;
-const DEFAULT_heightReference = "relativeToGround";
+const DEFAULT_altitudeMode = "relativeToGround";
 const DEFAULT_heightFlight = 60;
 const DEFAULT_heightContingency = 90;
 const DEFAULT_heightBuffer = 120;
 const DEFAULT_widthContingency = 50;
 const DEFAULT_widthBuffer = 50;
+
+const ALTITUDE_MODES = [
+  "absolute",
+  "relativeToGround",
+  "clampToGround",
+  "relativeToSeaFloor",
+  "clampToSeaFloor",
+  "mixed"
+];
+const ALTITUDE_TEXTS = [
+  "Absolute",
+  "Relative ground",
+  "Clamp ground",
+  "Relative sea",
+  "Clamp sea",
+  "Mixed"
+];
 
 const SETTINGS = {
   /**
@@ -66,10 +83,25 @@ const SETTINGS = {
    */
   extendToGround: DEFAULT_extendToGround,
   /**
-   * Reference of height values
-   * @type {"absolute" | "relativeToGround" | "relativeToSeaFloor"}
+   * Reference of flight zone height value
+   * @type {"absolute" | "relativeToGround" | "clampToGround" | "relativeToSeaFloor" | "clampToSeaFloor"}
    */
-  heightReference: DEFAULT_heightReference,
+  altitudeModeFlight: DEFAULT_altitudeMode,
+  /**
+   * Reference of contingency zone height value
+   * @type {"absolute" | "relativeToGround" | "clampToGround" | "relativeToSeaFloor" | "clampToSeaFloor"}
+   */
+  altitudeModeContingency: DEFAULT_altitudeMode,
+  /**
+   * Reference of buffer zone height values
+   * @type {"absolute" | "relativeToGround" | "clampToGround" | "relativeToSeaFloor" | "clampToSeaFloor"}
+   */
+  altitudeModeBuffer: DEFAULT_altitudeMode,
+  /**
+   * Reference of height values
+   * @type {"absolute" | "relativeToGround" | "clampToGround" | "relativeToSeaFloor" | "clampToSeaFloor" | "mixed"}
+   */
+  altitudeMode: DEFAULT_altitudeMode,
 
   // When converting to GeoJson
   /**
@@ -986,6 +1018,10 @@ map.addControl(new L.Control.BuffersVisibilityControl({
   bufferLayer: bufferZoneLayer,
 }));
 
+// TODO Add delete all shapes/clear map button
+
+// TODO Add undo/redo functionality 
+
 
 /*
  ***********************************
@@ -1405,7 +1441,7 @@ function addAltitudeToCoordinates(coordinates, altitude) {
  * The KML file should only contain one single instance of that tag.
  * 
  * @param {String} kml KML file as a string
- * @param {"absolute" | "relativeToGround" | "relativeToSeaFloor"} altitudeMode optional
+ * @param {"absolute" | "relativeToGround" | "clampToGround" | "relativeToSeaFloor" | "clampToSeaFloor"} altitudeMode optional
  * @param {Boolean} extrude optional
  */
 function insertAltitudeExtrudeToGeometryTag(kml, altitudeMode = "relativeToGround", extrude = true) {
@@ -1524,7 +1560,19 @@ function layerToPartialKMLs(layer, layerType = "flight") {
       kmls = tokml(geojson, { simplestyle: true });
 
       // Add altitudeMode and extrude to geometry tag
-      kmls = insertAltitudeExtrudeToGeometryTag(kmls, SETTINGS.heightReference, SETTINGS.extendToGround);
+      switch (layerType) {
+        case "flight":
+          kmls = insertAltitudeExtrudeToGeometryTag(kmls, SETTINGS.altitudeModeFlight, SETTINGS.extendToGround);
+          break;
+        case "contingency":
+          kmls = insertAltitudeExtrudeToGeometryTag(kmls, SETTINGS.altitudeModeContingency, SETTINGS.extendToGround);
+          break;
+        case "buffer":
+          kmls = insertAltitudeExtrudeToGeometryTag(kmls, SETTINGS.altitudeModeBuffer, SETTINGS.extendToGround);
+          break;
+        default:
+          break;
+      }
 
       // Add name and description to Placemark tag
       kmls = insertNameDescriptionToTag(kmls, "Placemark", layer.options.name, layer.options.description);
@@ -1801,51 +1849,71 @@ function updateSettingsAfterFileImport(fileName, fileType, flightDocument, conti
   SETTINGS.fileName = fileName ? fileName : DEFAULT_fileName;
   SETTINGS.fileType = (fileType === "kml" || fileType === "kmz") ? fileType : DEFAULT_fileType;
 
-  // extendToGround - extrude
   SETTINGS.extendToGround = DEFAULT_extendToGround;
-  const extrude = getFirstTag(flightDocument, "extrude");
-  if (extrude) {
-    const val = parseInt(extrude.innerHTML);
-    if (typeof val === "number") {
-      SETTINGS.extendToGround = !!val;
-    }
-  }
+  SETTINGS.altitudeMode = DEFAULT_altitudeMode;
 
-  // heightReference - altitudeMode
-  SETTINGS.heightReference = DEFAULT_heightReference;
-  const altitudeMode = getFirstTag(flightDocument, "altitudeMode");
-  if (altitudeMode) {
-    const val = altitudeMode.innerHTML;
-    if (val === "absolute" || val === "relativeToGround" || val === "relativeToSeaFloor") {
-      SETTINGS.heightReference = val;
-    }
-  }
-
-  // heightFlight
+  SETTINGS.altitudeModeFlight = DEFAULT_altitudeMode;
   SETTINGS.heightFlight = DEFAULT_heightFlight;
-  const heightFlight = getFirstTag(flightDocument, "coordinates");
-  if (heightFlight) {
-    const coords = heightFlight.innerHTML.replaceAll("\r", "").replaceAll("\n", "").trim();
-    const _coord = coords.split(" ");
-    const coord = _coord.filter(el => !!el)[0];
-    const alt = parseFloat(coord.split(",")[2]);
-    if (alt) {
-      SETTINGS.heightFlight = alt;
-    }
-  }
 
+  SETTINGS.altitudeModeContingency = DEFAULT_altitudeMode;
   SETTINGS.heightContingency = DEFAULT_heightContingency;
   SETTINGS.widthContingency = DEFAULT_widthContingency;
+
+  SETTINGS.altitudeModeBuffer = DEFAULT_altitudeMode;
+  SETTINGS.heightBuffer = DEFAULT_heightBuffer;
+  SETTINGS.widthBuffer = DEFAULT_widthBuffer;
+
+  // Flight zone
+  if (flightDocument) {
+    // extendToGround - extrude
+    const extrude = getFirstTag(flightDocument, "extrude");
+    if (extrude) {
+      const val = parseInt(extrude.innerHTML);
+      if (typeof val === "number") {
+        SETTINGS.extendToGround = !!val;
+      }
+    }
+
+    // altitudeModeFlight
+    const altitudeMode = getFirstTag(flightDocument, "altitudeMode");
+    if (altitudeMode) {
+      const val = altitudeMode.innerHTML;
+      if (ALTITUDE_MODES.includes(val)) {
+        SETTINGS.altitudeModeFlight = val;
+      }
+    }
+
+    // heightFlight
+    const heightFlight = getFirstTag(flightDocument, "coordinates");
+    if (heightFlight) {
+      const coords = heightFlight.innerHTML.replaceAll("\r", "").replaceAll("\n", "").trim();
+      const coord = coords.split(" ").filter(el => !!el)[0];
+      const alt = parseFloat(coord.split(",")[2]);
+      if (alt) {
+        SETTINGS.heightFlight = alt;
+      }
+    }
+  }
+
+  // Contingency zone
   if (contingencyDocument) {
+    // altitudeModeContingency
+    const altitudeMode = getFirstTag(contingencyDocument, "altitudeMode");
+    if (altitudeMode) {
+      const val = altitudeMode.innerHTML;
+      if (ALTITUDE_MODES.includes(val)) {
+        SETTINGS.altitudeModeContingency = val;
+      }
+    }
+
     // heightContingency
     const heightContingency = getFirstTag(contingencyDocument, "coordinates");
     if (heightContingency) {
       const coords = heightContingency.innerHTML.replaceAll("\r", "").replaceAll("\n", "").trim();
-      const _coord = coords.split(" ");
-      const coord = _coord.filter(el => !!el)[0];
-        const alt = parseFloat(coord.split(",")[2]);
-      if (alt) {
-        SETTINGS.heightContingency = alt;
+      const coord = coords.split(" ").filter(el => !!el)[0];
+      const val = parseFloat(coord.split(",")[2]);
+      if (val) {
+        SETTINGS.heightContingency = val;
       }
     }
 
@@ -1859,18 +1927,25 @@ function updateSettingsAfterFileImport(fileName, fileType, flightDocument, conti
     }
   }
 
-  SETTINGS.heightBuffer = DEFAULT_heightBuffer;
-  SETTINGS.widthBuffer = DEFAULT_widthBuffer;
+  // Buffer zone
   if (bufferDocument) {
+    // altitudeModeBuffer
+    const altitudeMode = getFirstTag(bufferDocument, "altitudeMode");
+    if (altitudeMode) {
+      const val = altitudeMode.innerHTML;
+      if (ALTITUDE_MODES.includes(val)) {
+        SETTINGS.altitudeModeBuffer = val;
+      }
+    }
+
     // heightBuffer
     const heightBuffer = getFirstTag(bufferDocument, "coordinates");
     if (heightBuffer) {
       const coords = heightBuffer.innerHTML.replaceAll("\r", "").replaceAll("\n", "").trim();
-      const _coord = coords.split(" ");
-      const coord = _coord.filter(el => !!el)[0];
-      const alt = parseFloat(coord.split(",")[2]);
-      if (alt) {
-        SETTINGS.heightBuffer = alt;
+      const coord = coords.split(" ").filter(el => !!el)[0];
+      const val = parseFloat(coord.split(",")[2]);
+      if (val) {
+        SETTINGS.heightBuffer = val;
       }
     }
 
@@ -1882,6 +1957,13 @@ function updateSettingsAfterFileImport(fileName, fileType, flightDocument, conti
         SETTINGS.widthBuffer = val;
       }
     }
+  }
+
+  // altitudeMode
+  if (SETTINGS.altitudeModeFlight === SETTINGS.altitudeModeContingency && SETTINGS.altitudeModeFlight === SETTINGS.altitudeModeBuffer) {
+    SETTINGS.altitudeMode = SETTINGS.altitudeModeFlight;
+  } else {
+    SETTINGS.altitudeMode = "mixed";
   }
 }
 
@@ -2078,6 +2160,7 @@ function importKML(kml, fileName, fileType) {
  ***********************************
  */
 
+// Sidebar control
 L.Control.SettingsSidebarControl = L.Control.extend({
   options: {
     position: "topright",
@@ -2151,11 +2234,54 @@ const widthBuffer = document.getElementById("widthBuffer");
 const heightFlight = document.getElementById("heightFlight");
 const heightContingency = document.getElementById("heightContingency");
 const heightBuffer = document.getElementById("heightBuffer");
-const refRelativeToGround = document.getElementById("refRelativeToGround");
-const refRelativeToSeaFloor = document.getElementById("refRelativeToSeaFloor");
-const refAbsolute = document.getElementById("refAbsolute");
+const altitudeModeFlight = document.getElementById("altitudeModeFlight");
+const altitudeModeContingency = document.getElementById("altitudeModeContingency");
+const altitudeModeBuffer = document.getElementById("altitudeModeBuffer");
+const altitudeMode = document.getElementById("altitudeMode");
 const extendToGround = document.getElementById("extendToGround");
 const exportBtn = document.getElementById("exportButton");
+
+// Configure dropdowns for height reference
+[altitudeModeFlight, altitudeModeContingency, altitudeModeBuffer, altitudeMode].forEach((el) => {
+  for (let i = 0; i < ALTITUDE_MODES.length; i++) {
+    if (ALTITUDE_MODES[i] === "mixed" && el !== altitudeMode)
+      continue;
+
+    var option = document.createElement("option");
+    option.value = ALTITUDE_MODES[i];
+    option.innerHTML = ALTITUDE_TEXTS[i];
+  
+    el.appendChild(option);
+  }
+});
+
+/**
+ * Update all the altitude mode selectors when one of them changes.
+ * 
+ * @param {InputEvent} event
+ */
+function handleAltitudeModeChange(event) {
+  if (event.target === altitudeMode && event.target.value !== "mixed") {
+    // General altitude mode changed
+    altitudeModeFlight.value = event.target.value;
+    altitudeModeContingency.value = event.target.value;
+    altitudeModeBuffer.value = event.target.value;
+  } else {
+    // Individual altitude mode changed
+    if ((altitudeModeFlight.value === altitudeModeContingency.value) && (altitudeModeFlight.value === altitudeModeBuffer.value)) {
+      // All individual modes are the same now
+      altitudeMode.value = event.target.value;
+    } else {
+      // Individual modes are mixed
+      altitudeMode.value = "mixed";
+    }
+  }
+
+  SETTINGS.altitudeMode = altitudeMode.value;
+  SETTINGS.altitudeModeFlight = altitudeModeFlight.value;
+  SETTINGS.altitudeModeContingency = altitudeModeContingency.value;
+  SETTINGS.altitudeModeBuffer = altitudeModeBuffer.value;
+}
 
 /**
  * Set export form content based on the `SETTINGS`.
@@ -2168,9 +2294,10 @@ function updateExportForm() {
   heightFlight.value = SETTINGS.heightFlight;
   heightContingency.value = SETTINGS.heightContingency;
   heightBuffer.value = SETTINGS.heightBuffer;
-  if (SETTINGS.heightReference === "relativeToGround") refRelativeToGround.checked = true;
-  if (SETTINGS.heightReference === "relativeToSeaFloor") refRelativeToSeaFloor.checked = true;
-  if (SETTINGS.heightReference === "absolute") refAbsolute.checked = true;
+  altitudeModeFlight.value = SETTINGS.altitudeModeFlight;
+  altitudeModeContingency.value = SETTINGS.altitudeModeContingency;
+  altitudeModeBuffer.value = SETTINGS.altitudeModeBuffer;
+  altitudeMode.value = SETTINGS.altitudeMode;
   extendToGround.checked = SETTINGS.extendToGround;
   exportBtn.value = "Export to " + SETTINGS.fileType.toUpperCase();
 }
@@ -2330,21 +2457,10 @@ heightBuffer.addEventListener("change", (event) => {
   SETTINGS.heightBuffer = validNumberValue(event.target.value);
   event.target.value = SETTINGS.heightBuffer; // Update input in case of default value
 });
-refRelativeToGround.addEventListener("change", (event) => {
-  if (event.target.checked) {
-    SETTINGS.heightReference = "relativeToGround";
-  }
-});
-refRelativeToSeaFloor.addEventListener("change", (event) => {
-  if (event.target.checked) {
-    SETTINGS.heightReference = "relativeToSeaFloor";
-  }
-});
-refAbsolute.addEventListener("change", (event) => {
-  if (event.target.checked) {
-    SETTINGS.heightReference = "absolute";
-  }
-});
+altitudeModeFlight.addEventListener("change", handleAltitudeModeChange);
+altitudeModeContingency.addEventListener("change", handleAltitudeModeChange);
+altitudeModeBuffer.addEventListener("change", handleAltitudeModeChange);
+altitudeMode.addEventListener("change", handleAltitudeModeChange);
 extendToGround.addEventListener("change", (event) => {
   SETTINGS.extendToGround = event.target.checked;
 });

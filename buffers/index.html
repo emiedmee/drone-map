@@ -63,55 +63,58 @@
       <div>
         <label for="filename">Filename:</label><br>
         <input id="filename" placeholder="Filename...">
-        <select id="filetype" name="filetype">
+        <select id="filetype">
           <option value="kml" selected>.kml</option>
           <option value="kmz">.kmz</option>
         </select>
       </div>
 
       <div>
-        <label for="widthContingency">Width contingency zone:</label><br>
-        <input id="widthContingency" type="number" min="0">
-        <span>m</span>
-      </div>
-      <div>
-        <label for="widthBuffer">Width buffer zone:</label><br>
-        <input id="widthBuffer" type="number" min="0">
-        <span>m</span>
-      </div>
-
-      <div>
-        <label for="heightFlight">Height flight zone:</label><br>
-        <input id="heightFlight" type="number" min="0">
-        <span>m</span>
-      </div>
-      <div>
-        <label for="heightContingency">Height contingency zone:</label><br>
-        <input id="heightContingency" type="number" min="0">
-        <span>m</span>
-      </div>
-      <div>
-        <label for="heightBuffer">Height buffer zone:</label><br>
-        <input id="heightBuffer" type="number" min="0">
-        <span>m</span>
+        <div>
+          <label for="widthContingency">Width contingency zone:</label><br>
+          <input id="widthContingency" type="number" min="0">
+          <span>m</span>
+        </div>
+        <div>
+          <label for="widthBuffer">Width buffer zone:</label><br>
+          <input id="widthBuffer" type="number" min="0">
+          <span>m</span>
+        </div>
       </div>
 
       <div>
-        <label for="heightReference">Height reference:</label>
-        <br>
-        <input id="refRelativeToGround" type="radio" name="heightReference" value="relativeToGround">
-        <label for="refRelativeToGround">Relative to ground</label>
-        <br>
-        <input id="refRelativeToSeaFloor" type="radio" name="heightReference" value="relativeToSeaFloor">
-        <label for="refRelativeToSeaFloor">Relative to sea floor</label>
-        <br>
-        <input id="refAbsolute" type="radio" name="heightReference" value="absolute">
-        <label for="refAbsolute">Absolute</label>
+        <div>
+          <label for="heightFlight">Height flight zone:</label><br>
+          <input id="heightFlight" type="number" min="0">
+          <span>m</span>
+          &nbsp;
+          <select id="altitudeModeFlight"></select>
+        </div>
+        <div>
+          <label for="heightContingency">Height contingency zone:</label><br>
+          <input id="heightContingency" type="number" min="0">
+          <span>m</span>
+          &nbsp;
+          <select id="altitudeModeContingency"></select>
+        </div>
+        <div>
+          <label for="heightBuffer">Height buffer zone:</label><br>
+          <input id="heightBuffer" type="number" min="0">
+          <span>m</span>
+          &nbsp;
+          <select id="altitudeModeBuffer"></select>
+        </div>
       </div>
 
       <div>
-        <input id="extendToGround" type="checkbox">
-        <label for="extendToGround">Extend zone to ground</label>
+        <div>
+          <label for="altitudeMode">Height reference:</label>
+          <select id="altitudeMode"></select>
+        </div>
+        <div>
+          <input id="extendToGround" type="checkbox">
+          <label for="extendToGround">Extend zone to ground</label>
+        </div>
       </div>
 
       <div>
