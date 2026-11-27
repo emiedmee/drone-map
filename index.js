@@ -2420,11 +2420,13 @@ L.Control.BuffersVisibilityControl = L.Control.extend({
   },
 });
 
-map.addControl(new L.Control.BuffersVisibilityControl({
-  flightLayer: flightZoneLayer,
-  contingencyLayer: contingencyZoneLayer,
-  bufferLayer: bufferZoneLayer,
-}));
+setTimeout(() => {
+  map.addControl(new L.Control.BuffersVisibilityControl({
+    flightLayer: flightZoneLayer,
+    contingencyLayer: contingencyZoneLayer,
+    bufferLayer: bufferZoneLayer,
+  }));
+}, 1000);
 
 // TODO Add delete all shapes/clear map button
 
