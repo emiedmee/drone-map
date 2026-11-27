@@ -557,17 +557,17 @@ L.PolylineLinked = L.Polyline.extend({
     this.setStyle({ fill: false });
   },
 
-  onAdd: function (map) {
-    L.Polyline.prototype.onAdd.call(this, map);
+  onAdd: function (_map) {
+    L.Polyline.prototype.onAdd.call(this, _map);
     return this.redraw();
   },
 
-  removeFrom: function (map) {
+  removeFrom: function (_map) {
     // Remove buffer features
     this.contingency.removeFrom(this.contingencyLayer);
     this.buffer.removeFrom(this.bufferLayer);
 
-    return L.Polyline.prototype.removeFrom.call(this, map);
+    return L.Polyline.prototype.removeFrom.call(this, _map);
   },
 
   redraw: function () {
@@ -617,17 +617,17 @@ L.PolygonLinked = L.Polygon.extend({
     this.buffer.setStyle(styleBufferZone);
   },
 
-  onAdd: function (map) {
-    L.Polygon.prototype.onAdd.call(this, map);
+  onAdd: function (_map) {
+    L.Polygon.prototype.onAdd.call(this, _map);
     return this.redraw();
   },
 
-  removeFrom: function (map) {
+  removeFrom: function (_map) {
     // Remove buffer features
     this.contingency.removeFrom(this.contingencyLayer);
     this.buffer.removeFrom(this.bufferLayer);
 
-    return L.Polygon.prototype.removeFrom.call(this, map);
+    return L.Polygon.prototype.removeFrom.call(this, _map);
   },
 
   redraw: function () {
@@ -677,17 +677,17 @@ L.RectangleLinked = L.Rectangle.extend({
     this.buffer.setStyle(styleBufferZone);
   },
 
-  onAdd: function (map) {
-    L.Rectangle.prototype.onAdd.call(this, map);
+  onAdd: function (_map) {
+    L.Rectangle.prototype.onAdd.call(this, _map);
     return this.redraw();
   },
 
-  removeFrom: function (map) {
+  removeFrom: function (_map) {
     // Remove buffer features
     this.contingency.removeFrom(this.contingencyLayer);
     this.buffer.removeFrom(this.bufferLayer);
 
-    return L.Rectangle.prototype.removeFrom.call(this, map);
+    return L.Rectangle.prototype.removeFrom.call(this, _map);
   },
 
   redraw: function () {
@@ -737,17 +737,17 @@ L.CircleLinked = L.Circle.extend({
     this.buffer.setStyle(styleBufferZone);
   },
 
-  onAdd: function (map) {
-    L.Circle.prototype.onAdd.call(this, map);
+  onAdd: function (_map) {
+    L.Circle.prototype.onAdd.call(this, _map);
     return this.redraw();
   },
 
-  removeFrom: function (map) {
+  removeFrom: function (_map) {
     // Remove buffer features
     this.contingency.removeFrom(this.contingencyLayer);
     this.buffer.removeFrom(this.bufferLayer);
 
-    return L.Circle.prototype.removeFrom.call(this, map);
+    return L.Circle.prototype.removeFrom.call(this, _map);
   },
 
   redraw: function () {
@@ -2022,8 +2022,9 @@ bufferZoneLayer.on("layeradd", () => {
   flightZoneLayer.bringToFront();
 });
 
-contingencyZoneLayer.bringToBack();
-bufferZoneLayer.bringToBack();
+bufferZoneLayer.bringToFront();
+contingencyZoneLayer.bringToFront();
+flightZoneLayer.bringToFront();
 
 
 /*
@@ -2032,84 +2033,91 @@ bufferZoneLayer.bringToBack();
  ***********************************
  */
 
-// Basic drawing controls
-L.Control.EditControl = L.Control.extend({
-  options: {
-    position: "topleft",
-    callback: null,
-    kind: "",
-    html: "",
-  },
+/*
+  This shit is no longer working after merging "drone-map" and "buffers"
+  `map.editTools` is undefined at this point, but if we wait like 1 sec it's fine
+*/
 
-  onAdd: function (map) {
-    var container = L.DomUtil.create("div", "leaflet-bar");
-    L.DomEvent.disableClickPropagation(container); // Prevent drawing when clicking on control
+setTimeout(() => {
+  // Basic drawing controls
+  L.Control.EditControl = L.Control.extend({
+    options: {
+      position: "topleft",
+      callback: null,
+      kind: "",
+      html: "",
+    },
 
-    var link = L.DomUtil.create("a", "", container);
+    onAdd: function (_map) {
+      var container = L.DomUtil.create("div", "leaflet-bar");
+      L.DomEvent.disableClickPropagation(container); // Prevent drawing when clicking on control
 
-    link.href = "#";
-    link.title = "Create a new " + this.options.kind;
-    link.innerHTML = this.options.html;
+      var link = L.DomUtil.create("a", "", container);
 
-    L.DomEvent.on(link, "click", function (event) {
-      L.DomEvent.stop(event);
-      if (this.options.callback) {
-        this.options.callback.call(map.editTools);
-      }
-    }, this);
+      link.href = "#";
+      link.title = "Create a new " + this.options.kind;
+      link.innerHTML = this.options.html;
 
-    return container;
-  },
-});
+      L.DomEvent.on(link, "click", function (event) {
+        L.DomEvent.stop(event);
+        if (this.options.callback) {
+          this.options.callback.call(_map.editTools);
+        }
+      }, this);
 
-L.Control.NewLineControl = L.Control.EditControl.extend({
-  options: {
-    position: "topleft",
-    callback: map.editTools.startPolyline,
-    kind: "line",
-    html: '<img src="../img/vector-line.svg" alt="Line">',
-  },
-});
+      return container;
+    },
+  });
 
-L.Control.NewCircleControl = L.Control.EditControl.extend({
-  options: {
-    position: "topleft",
-    callback: map.editTools.startCircle,
-    kind: "circle",
-    html: '<img src="../img/vector-circle.svg" alt="Circle">',
-  },
-});
+  L.Control.NewLineControl = L.Control.EditControl.extend({
+    options: {
+      position: "topleft",
+      callback: map.editTools.startPolyline,
+      kind: "line",
+      html: '<img src="../img/vector-line.svg" alt="Line">',
+    },
+  });
 
-L.Control.NewPolygonControl = L.Control.EditControl.extend({
-  options: {
-    position: "topleft",
-    callback: map.editTools.startPolygon,
-    kind: "polygon",
-    html: '<img src="../img/draw-polygon.svg" alt="Polygon">',
-  },
-});
+  L.Control.NewCircleControl = L.Control.EditControl.extend({
+    options: {
+      position: "topleft",
+      callback: map.editTools.startCircle,
+      kind: "circle",
+      html: '<img src="../img/vector-circle.svg" alt="Circle">',
+    },
+  });
 
-map.addControl(new L.Control.NewLineControl());
-map.addControl(new L.Control.NewCircleControl());
-map.addControl(new L.Control.NewPolygonControl());
+  L.Control.NewPolygonControl = L.Control.EditControl.extend({
+    options: {
+      position: "topleft",
+      callback: map.editTools.startPolygon,
+      kind: "polygon",
+      html: '<img src="../img/draw-polygon.svg" alt="Polygon">',
+    },
+  });
+
+  map.addControl(new L.Control.NewLineControl());
+  map.addControl(new L.Control.NewCircleControl());
+  map.addControl(new L.Control.NewPolygonControl());
 
 
-// Manipulating drawn shapes
+  // Manipulating drawn shapes
 
-// editable:enable and editable:disable fired by toggleEdit(), enableEdit(), disableEdit()
-map.editTools.on("editable:enable", function (event) {
-  if (this.currentPolygon) {
-    this.currentPolygon.disableEdit();
-  }
-  this.currentPolygon = event.layer;
-  // Only do Polygon-specific drawing stuff when starting to draw a Polygon
-  if (this.currentPolygon instanceof L.Polygon) {
-    this.fire("editable:enabled");
-  }
-});
-map.editTools.on("editable:disable", function (event) {
-  delete this.currentPolygon;
-});
+  // editable:enable and editable:disable fired by toggleEdit(), enableEdit(), disableEdit()
+  map.editTools.on("editable:enable", (event) => {
+    if (this.currentPolygon) {
+      this.currentPolygon.disableEdit();
+    }
+    this.currentPolygon = event.layer;
+    // Only do Polygon-specific drawing stuff when starting to draw a Polygon
+    if (this.currentPolygon instanceof L.Polygon) {
+      this.fire("editable:enabled");
+    }
+  });
+  map.editTools.on("editable:disable", (event) => {
+    delete this.currentPolygon;
+  });
+}, 1000);
 
 
 // Double-click shape (or buffers) toggles editing of shape
@@ -2308,8 +2316,9 @@ L.Control.DrawingInfoControl = L.Control.extend({
     position: "bottomright",
   },
 
-  onAdd: function (map) {
+  onAdd: function (_map) {
     var container = L.DomUtil.create("div", "control-drawing-info info");
+    L.DomEvent.disableClickPropagation(container);
 
     this.infoContentShow = "<b>Drawing information:</b>";
     this.infoContentShow += "<br>&nbsp;\u2022 Click one of the icons to start drawing.";
@@ -2333,6 +2342,8 @@ L.Control.DrawingInfoControl = L.Control.extend({
 
     this.show = false;
     L.DomEvent.on(container, "click", function (event) {
+      L.DomEvent.stop(event);
+
       this.show = !this.show;
       if (this.show) {
         this.info.title = "Hide Draw Info";
@@ -2366,7 +2377,7 @@ L.Control.BuffersVisibilityControl = L.Control.extend({
     this.bufferLayer = (options && options.bufferLayer) ? options.bufferLayer : bufferZoneLayer;
   },
 
-  onAdd: function (map) {
+  onAdd: function (_map) {
     var container = L.DomUtil.create("div", "control-buffers-visibility leaflet-bar");
     L.DomEvent.disableClickPropagation(container);
 
@@ -2383,16 +2394,16 @@ L.Control.BuffersVisibilityControl = L.Control.extend({
 
       if (this.visible) {
         // Hide buffer layers
-        this.contingencyLayer.removeFrom(map);
-        this.bufferLayer.removeFrom(map);
+        this.contingencyLayer.removeFrom(_map);
+        this.bufferLayer.removeFrom(_map);
 
         this.link.title = "Show buffer layers";
         this.img.src = "../img/eye-slash.svg";
         this.img.alt = "Show";
       } else {
         // Show buffer layers
-        this.contingencyLayer.addTo(map);
-        this.bufferLayer.addTo(map);
+        this.contingencyLayer.addTo(_map);
+        this.bufferLayer.addTo(_map);
 
         this.bufferLayer.bringToFront();
         this.contingencyLayer.bringToFront();
@@ -3565,7 +3576,7 @@ L.Control.SettingsSidebarControl = L.Control.extend({
 
   open: true,
 
-  onAdd: function (map) {
+  onAdd: function (_map) {
     var container = L.DomUtil.create("div", "control-settings-sidebar leaflet-bar");
     L.DomEvent.disableClickPropagation(container);
 
@@ -3594,7 +3605,7 @@ L.Control.SettingsSidebarControl = L.Control.extend({
         this.img.alt = "Close";
       }
       this.open = !this.open;
-      map.invalidateSize();
+      _map.invalidateSize();
     }, this);
 
     return container;
@@ -3896,6 +3907,9 @@ const eventForwarder = new L.eventForwarder({
 });
 eventForwarder.enable();
 
+map.on("editable:drawing:start", () => { console.log("start drawing"); eventForwarder.disable(); });
+map.on("editable:drawing:end", () => { console.log("stop drawing"); eventForwarder.enable(); });
+
 
 /* NOTAMS */
 
@@ -3940,7 +3954,7 @@ L.Control.PopulationDensityLegend = L.Control.extend({
     position: "bottomleft",
   },
 
-  onAdd: function (map) {
+  onAdd: function (_map) {
     var div = L.DomUtil.create('div', 'control-population-density-legend info');
     var grades = [1, 250, 1000, 2000, 5000];
     var labels = [];

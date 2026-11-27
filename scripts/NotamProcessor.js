@@ -622,6 +622,7 @@ L.Control.NotamFuture = L.Control.extend({
 
   onAdd: function (map) {
     var container = L.DomUtil.create("div", "control-notam-future leaflet-bar");
+    L.DomEvent.disableClickPropagation(container);
 
     // Next button
     /** @type {HTMLAnchorElement} */
