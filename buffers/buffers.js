@@ -361,93 +361,6 @@ L.CircleLinked = L.Circle.extend({
 
 /*
  ***********************************
- *               MAP               *
- ***********************************
- */
-
-const MIN_ZOOM = 3;
-const MAX_ZOOM = 19;
-
-const styleFlightZone = {
-  fill: true,
-  fillColor: "#33ff33", // #33ff33
-  fillOpacity: 0.5,
-
-  stroke: true,
-  color: "#33ff33", // #33ff33
-  weight: 3,
-};
-const styleContingencyZone = {
-  fill: true,
-  fillColor: "#ffff00", // #ffff00
-  fillOpacity: 0.25,
-
-  stroke: true,
-  color: "#ffff00", // #ffff00
-  weight: 3,
-};
-const styleBufferZone = {
-  fill: true,
-  fillColor: "#ff0000", // #ff0000
-  fillOpacity: 0.5,
-
-  stroke: true,
-  color: "#ff0000", // #ff0000
-  weight: 3,
-};
-
-// Define base tile layers
-const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  minZoom: MIN_ZOOM,
-  maxZoom: MAX_ZOOM,
-  attribution: '&copy; <a href="http://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
-});
-
-const flightZoneLayer = L.featureGroup();
-const contingencyZoneLayer = L.featureGroup();
-const bufferZoneLayer = L.featureGroup();
-
-// Initialize the map + set visible layers
-const layers = [
-  osm,
-  flightZoneLayer,
-  contingencyZoneLayer,
-  bufferZoneLayer,
-];
-const map = L.map("map", {
-  layers: layers,
-  editable: true,
-  editOptions: {
-    featuresLayer: flightZoneLayer,
-    polylineClass: L.PolylineLinked,
-    polygonClass: L.PolygonLinked,
-    rectangleClass: L.RectangleLinked,
-    circleClass: L.CircleLinked,
-  },
-}).setView([50.848, 4.357], 13);
-
-L.control.scale().addTo(map);
-
-// Make sure layers are ordered correctly
-flightZoneLayer.on("layeradd", () => {
-  flightZoneLayer.bringToFront();
-});
-contingencyZoneLayer.on("layeradd", () => {
-  contingencyZoneLayer.bringToFront();
-  flightZoneLayer.bringToFront();
-});
-bufferZoneLayer.on("layeradd", () => {
-  bufferZoneLayer.bringToFront();
-  contingencyZoneLayer.bringToFront();
-  flightZoneLayer.bringToFront();
-});
-
-contingencyZoneLayer.bringToBack();
-bufferZoneLayer.bringToBack();
-
-
-/*
- ***********************************
  *        CIRCLE EXTENSION         *
  ***********************************
  */
@@ -595,6 +508,93 @@ L.Circle.include({
     return polygon.toGeoJSON(precision);
   },
 });
+
+
+/*
+ ***********************************
+ *               MAP               *
+ ***********************************
+ */
+
+const MIN_ZOOM = 3;
+const MAX_ZOOM = 19;
+
+const styleFlightZone = {
+  fill: true,
+  fillColor: "#33ff33", // #33ff33
+  fillOpacity: 0.5,
+
+  stroke: true,
+  color: "#33ff33", // #33ff33
+  weight: 3,
+};
+const styleContingencyZone = {
+  fill: true,
+  fillColor: "#ffff00", // #ffff00
+  fillOpacity: 0.25,
+
+  stroke: true,
+  color: "#ffff00", // #ffff00
+  weight: 3,
+};
+const styleBufferZone = {
+  fill: true,
+  fillColor: "#ff0000", // #ff0000
+  fillOpacity: 0.5,
+
+  stroke: true,
+  color: "#ff0000", // #ff0000
+  weight: 3,
+};
+
+// Define base tile layers
+const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  minZoom: MIN_ZOOM,
+  maxZoom: MAX_ZOOM,
+  attribution: '&copy; <a href="http://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
+});
+
+const flightZoneLayer = L.featureGroup();
+const contingencyZoneLayer = L.featureGroup();
+const bufferZoneLayer = L.featureGroup();
+
+// Initialize the map + set visible layers
+const layers = [
+  osm,
+  flightZoneLayer,
+  contingencyZoneLayer,
+  bufferZoneLayer,
+];
+const map = L.map("map", {
+  layers: layers,
+  editable: true,
+  editOptions: {
+    featuresLayer: flightZoneLayer,
+    polylineClass: L.PolylineLinked,
+    polygonClass: L.PolygonLinked,
+    rectangleClass: L.RectangleLinked,
+    circleClass: L.CircleLinked,
+  },
+}).setView([50.848, 4.357], 13);
+
+L.control.scale().addTo(map);
+
+// Make sure layers are ordered correctly
+flightZoneLayer.on("layeradd", () => {
+  flightZoneLayer.bringToFront();
+});
+contingencyZoneLayer.on("layeradd", () => {
+  contingencyZoneLayer.bringToFront();
+  flightZoneLayer.bringToFront();
+});
+bufferZoneLayer.on("layeradd", () => {
+  bufferZoneLayer.bringToFront();
+  contingencyZoneLayer.bringToFront();
+  flightZoneLayer.bringToFront();
+});
+
+contingencyZoneLayer.bringToBack();
+bufferZoneLayer.bringToBack();
 
 
 /*
