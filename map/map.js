@@ -1348,11 +1348,6 @@ const openTopoMap = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.pn
   maxZoom: MAX_ZOOM,
   attribution: 'Map data: &copy; <a href="http://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org" target="_blank">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank">CC-BY-SA</a>)'
 });
-const cartoLight = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png", {
-  minZoom: MIN_ZOOM,
-  maxZoom: MAX_ZOOM,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attribution" target="_blank">CARTO</a>'
-});
 
 // Initialize the map + set visible layers
 const layers = [
@@ -1381,7 +1376,6 @@ const baseMaps = {
   "OpenStreetMap": osm,
   "OSM Humanitarian": osmHOT,
   "OpenTopoMap": openTopoMap,
-  "Carto Light": cartoLight,
 };
 const overlayMaps = {
   // "No-Fly Zones": geozoneLayer, // FIXME: api moved, no longer accessible
