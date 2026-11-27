@@ -2142,207 +2142,207 @@ function processPopulationDensity(value) {
  * Get Notam messages from cache or from online
  */
 function loadNotams() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: NOTAM_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processNotams(result.value);
-    } else {
-      getNotams().then(
-        (value) => processNotams(value),
-        (error) => console.error("Error getting NOTAMS:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: NOTAM_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processNotams(result.value);
+      } else {
+        getNotams().then(
+          (value) => processNotams(value),
+          (error) => console.error("Error getting NOTAMS:", error),
+        );
+      }
+    },
+  });
 }
 
 /**
  * Get Geozones from cache or from online
-*/
+ */
 function loadGeozones() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: GEOZONE_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processGeozones(result.value);
-    } else {
-      getGeozones().then(
-        (value) => processGeozones(value),
-        (error) => console.error("Error getting no-fly zones:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: GEOZONE_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processGeozones(result.value);
+      } else {
+        getGeozones().then(
+          (value) => processGeozones(value),
+          (error) => console.error("Error getting no-fly zones:", error),
+        );
+      }
+    },
+  });
 }
 
 /**
  * Get Railways from cache or from online
-*/
+ */
 function loadRailways() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: RAILWAY_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processRailways(result.value);
-    } else {
-      getRailways().then(
-        (value) => processRailways(value),
-        (error) => console.error("Error getting railways:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: RAILWAY_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processRailways(result.value);
+      } else {
+        getRailways().then(
+          (value) => processRailways(value),
+          (error) => console.error("Error getting railways:", error),
+        );
+      }
+    },
+  });
 }
 
 /**
  * Get High-voltage lines from cache or from online
-*/
+ */
 function loadHighVoltageLines() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: HIGH_VOLTAGE_LINE_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processHighVoltageLines(result.value);
-    } else {
-      getHighVoltageLines().then(
-        (value) => processHighVoltageLines(value),
-        (error) => console.error("Error getting high-voltage lines:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: HIGH_VOLTAGE_LINE_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processHighVoltageLines(result.value);
+      } else {
+        getHighVoltageLines().then(
+          (value) => processHighVoltageLines(value),
+          (error) => console.error("Error getting high-voltage lines:", error),
+        );
+      }
+    },
+  });
 }
 
 /**
  * Get Cell towers from cache or from online
-*/
+ */
 function loadCellTowers() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: CELL_TOWER_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processCellTowers(result.value);
-    } else {
-      getCellTowers().then(
-        (value) => processCellTowers(value),
-        (error) => console.error("Error getting cell towers:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: CELL_TOWER_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processCellTowers(result.value);
+      } else {
+        getCellTowers().then(
+          (value) => processCellTowers(value),
+          (error) => console.error("Error getting cell towers:", error),
+        );
+      }
+    },
+  });
 }
 
 /**
  * Get Wind turbines from cache or from online
-*/
+ */
 function loadWindTurbines() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: WIND_TURBINE_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processWindTurbines(result.value);
-    } else {
-      getWindTurbines().then(
-        (value) => processWindTurbines(value),
-        (error) => console.error("Error getting wind turbines:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: WIND_TURBINE_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processWindTurbines(result.value);
+      } else {
+        getWindTurbines().then(
+          (value) => processWindTurbines(value),
+          (error) => console.error("Error getting wind turbines:", error),
+        );
+      }
+    },
+  });
 }
 
 /**
  * Get Obstacles from cache or from online
-*/
+ */
 function loadObstacles() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: OBSTACLES_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processObstacles(result.value);
-    } else {
-      getObstacles().then(
-        (value) => processObstacles(value),
-        (error) => console.error("Error getting obstacles:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: OBSTACLES_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processObstacles(result.value);
+      } else {
+        getObstacles().then(
+          (value) => processObstacles(value),
+          (error) => console.error("Error getting obstacles:", error),
+        );
+      }
+    },
+  });
 }
 
 /**
  * Get Location names from cache or from online
-*/
+ */
 function loadLocationNames() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: LOCATION_NAME_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processLocationNames(result.value);
-    } else {
-      getLocationNames().then(
-        (value) => processLocationNames(value),
-        (error) => console.error("Error getting location names:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: LOCATION_NAME_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processLocationNames(result.value);
+      } else {
+        getLocationNames().then(
+          (value) => processLocationNames(value),
+          (error) => console.error("Error getting location names:", error),
+        );
+      }
+    },
+  });
 }
 
 /**
  * Get Population density from cache or from online
-*/
+ */
 function loadPopulationDensity() {
-datasetsDB.addJob({
-  type: EJobType.GetDataset,
-  params: {
-    name: POPULATION_DENSITY_DATASET_NAME,
-  },
-  callback: (/** @type {Dataset} */ result) => {
-    // Check if the cache is still valid
-    if (result && result.validUntil > Date.now()) {
-      processPopulationDensity(result.value);
-    } else {
-      getPopulationDensity().then(
-        (value) => processPopulationDensity(value),
-        (error) => console.error("Error getting population density:", error),
-      );
-    }
-  },
-});
+  datasetsDB.addJob({
+    type: EJobType.GetDataset,
+    params: {
+      name: POPULATION_DENSITY_DATASET_NAME,
+    },
+    callback: (/** @type {Dataset} */ result) => {
+      // Check if the cache is still valid
+      if (result && result.validUntil > Date.now()) {
+        processPopulationDensity(result.value);
+      } else {
+        getPopulationDensity().then(
+          (value) => processPopulationDensity(value),
+          (error) => console.error("Error getting population density:", error),
+        );
+      }
+    },
+  });
 }
 
 // loadNotams(); // FIXME: api moved, no longer accessible
