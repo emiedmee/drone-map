@@ -1965,8 +1965,6 @@ map.locate({ setView: true, maxZoom: MAX_ZOOM });
 map.on("locationfound", (e) => { console.log("Found location:", e.latlng); });
 map.on("locationerror", (e) => { console.log(e.message); map.setView([50.848, 4.357], 11); });
 
-// Add scale control
-L.control.scale().addTo(map);
 
 // Create layer controls
 const baseMaps = {
@@ -2020,6 +2018,7 @@ function styleOverlayCheckboxes() {
   });
 }
 
+
 // Make sure layers are ordered correctly
 flightZoneLayer.on("layeradd", () => {
   flightZoneLayer.bringToFront();
@@ -2051,6 +2050,7 @@ flightZoneLayer.bringToFront();
  */
 
 setTimeout(() => {
+  // Drawing controls
   L.Control.EditControl = L.Control.extend({
     options: {
       position: "topleft",
@@ -2107,6 +2107,72 @@ setTimeout(() => {
   });
 
   map.addControl(new L.Control.EditControl());
+
+
+  // Buffer layer visibility control
+  L.Control.BuffersVisibilityControl = L.Control.extend({
+    options: {
+      position: "topleft",
+    },
+
+    visible: true,
+
+    initialize: function (options) {
+      L.setOptions(this, options);
+
+      this.flightLayer = (options && options.flightLayer) ? options.flightLayer : flightZoneLayer;
+      this.contingencyLayer = (options && options.contingencyLayer) ? options.contingencyLayer : contingencyZoneLayer;
+      this.bufferLayer = (options && options.bufferLayer) ? options.bufferLayer : bufferZoneLayer;
+    },
+
+    onAdd: function (_map) {
+      var container = L.DomUtil.create("div", "control-buffers-visibility leaflet-bar");
+      L.DomEvent.disableClickPropagation(container);
+
+      this.link = L.DomUtil.create("a", "", container);
+      this.link.href = "#";
+      this.link.title = "Hide buffer layers";
+
+      this.img = L.DomUtil.create("img", "", this.link);
+      this.img.src = "img/eye.svg";
+      this.img.alt = "Hide";
+
+      L.DomEvent.on(this.link, "click", function (event) {
+        L.DomEvent.stop(event);
+
+        if (this.visible) {
+          // Hide buffer layers
+          this.contingencyLayer.removeFrom(_map);
+          this.bufferLayer.removeFrom(_map);
+
+          this.link.title = "Show buffer layers";
+          this.img.src = "img/eye-slash.svg";
+          this.img.alt = "Show";
+        } else {
+          // Show buffer layers
+          this.contingencyLayer.addTo(_map);
+          this.bufferLayer.addTo(_map);
+
+          this.bufferLayer.bringToFront();
+          this.contingencyLayer.bringToFront();
+          this.flightLayer.bringToFront();
+
+          this.link.title = "Hide buffer layers";
+          this.img.src = "img/eye.svg";
+          this.img.alt = "Hide";
+        }
+        this.visible = !this.visible;
+      }, this);
+
+      return container;
+    },
+  });
+
+  map.addControl(new L.Control.BuffersVisibilityControl({
+    flightLayer: flightZoneLayer,
+    contingencyLayer: contingencyZoneLayer,
+    bufferLayer: bufferZoneLayer,
+  }));
 
 
   // Manipulating drawn shapes
@@ -2368,73 +2434,6 @@ L.Control.DrawingInfoControl = L.Control.extend({
 
 map.addControl(new L.Control.DrawingInfoControl());
 
-
-// Buffer layer visibility control
-L.Control.BuffersVisibilityControl = L.Control.extend({
-  options: {
-    position: "topleft",
-  },
-
-  visible: true,
-
-  initialize: function (options) {
-    L.setOptions(this, options);
-
-    this.flightLayer = (options && options.flightLayer) ? options.flightLayer : flightZoneLayer;
-    this.contingencyLayer = (options && options.contingencyLayer) ? options.contingencyLayer : contingencyZoneLayer;
-    this.bufferLayer = (options && options.bufferLayer) ? options.bufferLayer : bufferZoneLayer;
-  },
-
-  onAdd: function (_map) {
-    var container = L.DomUtil.create("div", "control-buffers-visibility leaflet-bar");
-    L.DomEvent.disableClickPropagation(container);
-
-    this.link = L.DomUtil.create("a", "", container);
-    this.link.href = "#";
-    this.link.title = "Hide buffer layers";
-
-    this.img = L.DomUtil.create("img", "", this.link);
-    this.img.src = "img/eye.svg";
-    this.img.alt = "Hide";
-
-    L.DomEvent.on(this.link, "click", function (event) {
-      L.DomEvent.stop(event);
-
-      if (this.visible) {
-        // Hide buffer layers
-        this.contingencyLayer.removeFrom(_map);
-        this.bufferLayer.removeFrom(_map);
-
-        this.link.title = "Show buffer layers";
-        this.img.src = "img/eye-slash.svg";
-        this.img.alt = "Show";
-      } else {
-        // Show buffer layers
-        this.contingencyLayer.addTo(_map);
-        this.bufferLayer.addTo(_map);
-
-        this.bufferLayer.bringToFront();
-        this.contingencyLayer.bringToFront();
-        this.flightLayer.bringToFront();
-
-        this.link.title = "Hide buffer layers";
-        this.img.src = "img/eye.svg";
-        this.img.alt = "Hide";
-      }
-      this.visible = !this.visible;
-    }, this);
-
-    return container;
-  },
-});
-
-setTimeout(() => {
-  map.addControl(new L.Control.BuffersVisibilityControl({
-    flightLayer: flightZoneLayer,
-    contingencyLayer: contingencyZoneLayer,
-    bufferLayer: bufferZoneLayer,
-  }));
-}, 1000);
 
 // TODO Add delete all shapes/clear map button
 
@@ -3913,6 +3912,11 @@ updateExportForm();
  *        CUSTOM MAP THINGS        *
  ***********************************
  */
+
+
+/* Scale control */
+L.control.scale().addTo(map);
+
 
 /* Surface height */
 
