@@ -77,6 +77,8 @@ class DBDatasets {
    */
   addJob(job) {
     this.jobs.push(job);
+
+    // If no jobs were in the queue, start executing this job now
     if (this.jobs.length == 1) {
       this.nextJob();
     }
@@ -86,79 +88,46 @@ class DBDatasets {
    * Perform the next job in the queue.
    */
   nextJob() {
-    const self = this;
     if (this.jobs.length > 0) {
+      const self = this;
       const job = this.jobs[0];
+
+      const _callback = (result) => {
+        if (job.callback !== undefined) {
+          job.callback(result);
+        }
+        self.jobs.splice(0, 1);
+        self.nextJob();
+      };
+
       switch (job.type) {
 
         case EJobType.CreateDB:
-          this.createDB((result) => {
-            if (job.callback !== undefined) {
-              job.callback(result);
-            }
-            self.jobs.splice(0, 1);
-            self.nextJob();
-          });
+          this.createDB(_callback);
           break;
 
         case EJobType.AddDataset:
-          this.addDataset(job.params.name, job.params.validTimeHours, job.params.value, (result) => {
-            if (job.callback !== undefined) {
-              job.callback(result);
-            }
-            self.jobs.splice(0, 1);
-            self.nextJob();
-          });
+          this.addDataset(job.params.name, job.params.validTimeHours, job.params.value, _callback);
           break;
 
         case EJobType.UpdateDataset:
-          this.updateDataset(job.params.name, job.params.validTimeHours, job.params.value, (result) => {
-            if (job.callback !== undefined) {
-              job.callback(result);
-            }
-            self.jobs.splice(0, 1);
-            self.nextJob();
-          });
+          this.updateDataset(job.params.name, job.params.validTimeHours, job.params.value, _callback);
           break;
 
         case EJobType.DeleteDataset:
-          this.deleteDataset(job.params.name, (result) => {
-            if (job.callback !== undefined) {
-              job.callback(result);
-            }
-            self.jobs.splice(0, 1);
-            self.nextJob();
-          });
+          this.deleteDataset(job.params.name, _callback);
           break;
 
         case EJobType.DeleteAllDatasets:
-          this.deleteAllDatasets((result) => {
-            if (job.callback !== undefined) {
-              job.callback(result);
-            }
-            self.jobs.splice(0, 1);
-            self.nextJob();
-          });
+          this.deleteAllDatasets(_callback);
           break;
 
         case EJobType.GetDataset:
-          this.getDataset(job.params.name, (result) => {
-            if (job.callback !== undefined) {
-              job.callback(result);
-            }
-            self.jobs.splice(0, 1);
-            self.nextJob();
-          });
+          this.getDataset(job.params.name, _callback);
           break;
 
         case EJobType.GetAllDatasets:
-          this.getAllDatasets((result) => {
-            if (job.callback !== undefined) {
-              job.callback(result);
-            }
-            self.jobs.splice(0, 1);
-            self.nextJob();
-          });
+          this.getAllDatasets(_callback);
           break;
 
         default:
@@ -181,20 +150,30 @@ class DBDatasets {
       const db = event.target.result;
       const newVersion = db.version + 1;
       self.setVersion(newVersion);
+
       const tableNames = db.objectStoreNames;
+
+      var indexNames = [];
+      if (tableNames.contains(STORE_DATASET)) {
+        const store = db.transaction([STORE_DATASET], "readwrite").objectStore(STORE_DATASET);
+        indexNames = store.indexNames;
+        store.transaction.abort();
+      }
 
       db.close();
 
-      if (tableNames.length == 0) {
+      // Check if database table needs to be created or if indexes need to be updated
+      if (tableNames.length == 0 || indexNames.length > 1) {
         const req = window.indexedDB.open(this.db_name, newVersion);
 
         req.onupgradeneeded = (ev) => {
           /** @type {IDBDatabase} */
           const db = ev.target.result;
+          if (tableNames.contains(STORE_DATASET)) {
+            db.deleteObjectStore(STORE_DATASET);
+          }
           const datasetsTable = db.createObjectStore(STORE_DATASET, { keyPath: "name" });
           datasetsTable.createIndex("name", "name", { unique: true });
-          datasetsTable.createIndex("validUntil", "validUntil", { unique: false });
-          datasetsTable.createIndex("value", "value", { unique: false });
           db.close();
           callback(true);
         };
