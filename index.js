@@ -530,6 +530,11 @@ function encode(key, value) {
  ***********************************
  */
 
+/*
+ * These classes override the default Leaflet.Editable classes
+ * and allow for 1 shape to have 3 map layers (flight, contingency and buffer zone)
+ */
+
 // These must be defined before map is created
 L.PolylineLinked = L.Polyline.extend({
   initialize: function (latlngs, options) {
@@ -2034,71 +2039,67 @@ flightZoneLayer.bringToFront();
  */
 
 /*
-  This shit is no longer working after merging "drone-map" and "buffers"
-  `map.editTools` is undefined at this point, but if we wait like 1 sec it's fine
-*/
+ * This is no longer working after merging "drone-map" and "buffers"
+ * `map.editTools` is undefined at this point, but if we wait like 1 sec it's fine
+ */
 
 setTimeout(() => {
-  // Basic drawing controls
   L.Control.EditControl = L.Control.extend({
     options: {
       position: "topleft",
-      callback: null,
-      kind: "",
-      html: "",
     },
 
     onAdd: function (_map) {
       var container = L.DomUtil.create("div", "leaflet-bar");
       L.DomEvent.disableClickPropagation(container); // Prevent drawing when clicking on control
 
-      var link = L.DomUtil.create("a", "", container);
+      /*
+       * Line Control
+       */
+      var lineControl = L.DomUtil.create("a", "", container);
 
-      link.href = "#";
-      link.title = "Create a new " + this.options.kind;
-      link.innerHTML = this.options.html;
+      lineControl.href = "#";
+      lineControl.title = "Create a new line";
+      lineControl.innerHTML = '<img src="img/vector-line.svg" alt="Line">';
 
-      L.DomEvent.on(link, "click", function (event) {
+      L.DomEvent.on(lineControl, "click", function (event) {
         L.DomEvent.stop(event);
-        if (this.options.callback) {
-          this.options.callback.call(_map.editTools);
-        }
-      }, this);
+        map.editTools.startPolyline.call(_map.editTools);
+      });
+
+      /*
+       * Polygon Control
+       */
+      var polygonControl = L.DomUtil.create("a", "", container);
+
+      polygonControl.href = "#";
+      polygonControl.title = "Create a new polygon";
+      polygonControl.innerHTML = '<img src="img/draw-polygon.svg" alt="Polygon">';
+
+      L.DomEvent.on(polygonControl, "click", function (event) {
+        L.DomEvent.stop(event);
+        map.editTools.startPolygon.call(_map.editTools);
+      });
+
+      /*
+       * Circle Control
+       */
+      var circleControl = L.DomUtil.create("a", "", container);
+
+      circleControl.href = "#";
+      circleControl.title = "Create a new circle";
+      circleControl.innerHTML = '<img src="img/vector-circle.svg" alt="Circle">';
+
+      L.DomEvent.on(circleControl, "click", function (event) {
+        L.DomEvent.stop(event);
+        map.editTools.startCircle.call(_map.editTools);
+      });
 
       return container;
     },
   });
 
-  L.Control.NewLineControl = L.Control.EditControl.extend({
-    options: {
-      position: "topleft",
-      callback: map.editTools.startPolyline,
-      kind: "line",
-      html: '<img src="img/vector-line.svg" alt="Line">',
-    },
-  });
-
-  L.Control.NewCircleControl = L.Control.EditControl.extend({
-    options: {
-      position: "topleft",
-      callback: map.editTools.startCircle,
-      kind: "circle",
-      html: '<img src="img/vector-circle.svg" alt="Circle">',
-    },
-  });
-
-  L.Control.NewPolygonControl = L.Control.EditControl.extend({
-    options: {
-      position: "topleft",
-      callback: map.editTools.startPolygon,
-      kind: "polygon",
-      html: '<img src="img/draw-polygon.svg" alt="Polygon">',
-    },
-  });
-
-  map.addControl(new L.Control.NewLineControl());
-  map.addControl(new L.Control.NewCircleControl());
-  map.addControl(new L.Control.NewPolygonControl());
+  map.addControl(new L.Control.EditControl());
 
 
   // Manipulating drawn shapes
