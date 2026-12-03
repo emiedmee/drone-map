@@ -1979,6 +1979,7 @@ map.on("load", (event) => {
   addDrawingInfoControl();
   addSettingsSidebarControl();
   addScaleControl();
+  addPolylineMeasureControl();
   addSurfaceHeightManager();
   registerEditableSuppressEventForwarder();
   //addNotamFutureControl(); // FIXME: api moved, no longer accessible
@@ -3945,6 +3946,29 @@ updateExportForm();
 /* Scale control */
 function addScaleControl() { // To be done on map load
   L.control.scale().addTo(map);
+}
+
+
+/* Measure control */
+const polylineMeasure = L.control.polylineMeasure({
+  position: "topright",
+  clearMeasurementsOnStop: false,
+  tooltipTextFinish: "Click to <b>finish line</b><br>",
+  tooltipTextDelete: "Press <kbd>Shift</kbd> and click to <b>delete point</b>",
+  tooltipTextMove: "Click and drag to <b>move point</b><br>",
+  tooltipTextResume: "<br>Press <kbd>Ctrl</kbd> and click to <b>resume line</b>",
+  tooltipTextAdd: "Press <kbd>Ctrl</kbd> and click to <b>add point</b>",
+  measureControlTitleOn: "Turn on measuring",
+  measureControlTitleOff: "Turn off measuring",
+  measureControlLabel: '<img src="img/ruler.svg" alt="ruler">',
+  showClearControl: true,
+});
+
+function addPolylineMeasureControl() { // To be done on map load
+  polylineMeasure.addTo(map);
+
+  // // Disable measuring when starting to draw
+  // map.on("editable:drawing:start", () => { if (polylineMeasure._measuring) polylineMeasure._toggleMeasure(); });
 }
 
 
