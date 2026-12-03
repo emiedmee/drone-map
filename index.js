@@ -1965,6 +1965,26 @@ map.locate({ setView: true, maxZoom: MAX_ZOOM });
 map.on("locationfound", (e) => { console.log("Found location:", e.latlng); });
 map.on("locationerror", (e) => { console.log(e.message); map.setView([50.848, 4.357], 11); });
 
+// Add map controls and register map events AFTER the map is loaded
+map.on("load", (event) => {
+  console.log("Map loaded");
+  
+  console.log("Registering map controls and events");
+  addEditControl();
+  addBuffersVisibilityControl();
+  registerEditableToggleEditEvents();
+  registerEditableVertexCtrlClickEvent();
+  registerMapKeydownEvent();
+  registerEditableTooltipEvents();
+  addDrawingInfoControl();
+  addSettingsSidebarControl();
+  addScaleControl();
+  addSurfaceHeightManager();
+  registerEditableSuppressEventForwarder();
+  //addNotamFutureControl(); // FIXME: api moved, no longer accessible
+  console.log("Map controls and events registered")
+});
+
 
 // Create layer controls
 const baseMaps = {
@@ -2049,136 +2069,135 @@ flightZoneLayer.bringToFront();
  * `map.editTools` is undefined at this point, but if we wait like 1 sec it's fine
  */
 
-setTimeout(() => {
-  // Drawing controls
-  L.Control.EditControl = L.Control.extend({
-    options: {
-      position: "topleft",
-    },
+// Drawing controls
+L.Control.EditControl = L.Control.extend({
+  options: {
+    position: "topleft",
+  },
 
-    onAdd: function (_map) {
-      var container = L.DomUtil.create("div", "leaflet-bar");
-      L.DomEvent.disableClickPropagation(container); // Prevent drawing when clicking on control
+  onAdd: function (_map) {
+    var container = L.DomUtil.create("div", "leaflet-bar");
+    L.DomEvent.disableClickPropagation(container); // Prevent drawing when clicking on control
 
-      /*
-       * Line Control
-       */
-      var lineControl = L.DomUtil.create("a", "", container);
+    /*
+      * Line Control
+      */
+    var lineControl = L.DomUtil.create("a", "", container);
 
-      lineControl.href = "#";
-      lineControl.title = "Create a new line";
-      lineControl.innerHTML = '<img src="img/polyline.svg" alt="Line">';
+    lineControl.title = "Create a new line";
+    lineControl.innerHTML = '<img src="img/polyline.svg" alt="Line">';
 
-      L.DomEvent.on(lineControl, "click", function (event) {
-        L.DomEvent.stop(event);
-        map.editTools.startPolyline.call(_map.editTools);
-      });
+    L.DomEvent.on(lineControl, "click", function (event) {
+      L.DomEvent.stop(event);
+      _map.editTools.startPolyline.call(_map.editTools);
+    });
 
-      /*
-       * Polygon Control
-       */
-      var polygonControl = L.DomUtil.create("a", "", container);
+    /*
+      * Polygon Control
+      */
+    var polygonControl = L.DomUtil.create("a", "", container);
 
-      polygonControl.href = "#";
-      polygonControl.title = "Create a new polygon";
-      polygonControl.innerHTML = '<img src="img/polygon.svg" alt="Polygon">';
+    polygonControl.title = "Create a new polygon";
+    polygonControl.innerHTML = '<img src="img/polygon.svg" alt="Polygon">';
 
-      L.DomEvent.on(polygonControl, "click", function (event) {
-        L.DomEvent.stop(event);
-        map.editTools.startPolygon.call(_map.editTools);
-      });
+    L.DomEvent.on(polygonControl, "click", function (event) {
+      L.DomEvent.stop(event);
+      _map.editTools.startPolygon.call(_map.editTools);
+    });
 
-      /*
-       * Circle Control
-       */
-      var circleControl = L.DomUtil.create("a", "", container);
+    /*
+      * Circle Control
+      */
+    var circleControl = L.DomUtil.create("a", "", container);
 
-      circleControl.href = "#";
-      circleControl.title = "Create a new circle";
-      circleControl.innerHTML = '<img src="img/circle.svg" alt="Circle">';
+    circleControl.title = "Create a new circle";
+    circleControl.innerHTML = '<img src="img/circle.svg" alt="Circle">';
 
-      L.DomEvent.on(circleControl, "click", function (event) {
-        L.DomEvent.stop(event);
-        map.editTools.startCircle.call(_map.editTools);
-      });
+    L.DomEvent.on(circleControl, "click", function (event) {
+      L.DomEvent.stop(event);
+      _map.editTools.startCircle.call(_map.editTools);
+    });
 
-      return container;
-    },
-  });
+    return container;
+  },
+});
 
+function addEditControl() { // To be done on map load
   map.addControl(new L.Control.EditControl());
+}
 
 
-  // Buffer layer visibility control
-  L.Control.BuffersVisibilityControl = L.Control.extend({
-    options: {
-      position: "topleft",
-    },
+// Buffer layer visibility control
+L.Control.BuffersVisibilityControl = L.Control.extend({
+  options: {
+    position: "topleft",
+  },
 
-    visible: true,
+  visible: true,
 
-    initialize: function (options) {
-      L.setOptions(this, options);
+  initialize: function (options) {
+    L.setOptions(this, options);
 
-      this.flightLayer = (options && options.flightLayer) ? options.flightLayer : flightZoneLayer;
-      this.contingencyLayer = (options && options.contingencyLayer) ? options.contingencyLayer : contingencyZoneLayer;
-      this.bufferLayer = (options && options.bufferLayer) ? options.bufferLayer : bufferZoneLayer;
-    },
+    this.flightLayer = (options && options.flightLayer) ? options.flightLayer : flightZoneLayer;
+    this.contingencyLayer = (options && options.contingencyLayer) ? options.contingencyLayer : contingencyZoneLayer;
+    this.bufferLayer = (options && options.bufferLayer) ? options.bufferLayer : bufferZoneLayer;
+  },
 
-    onAdd: function (_map) {
-      var container = L.DomUtil.create("div", "control-buffers-visibility leaflet-bar");
-      L.DomEvent.disableClickPropagation(container);
+  onAdd: function (_map) {
+    var container = L.DomUtil.create("div", "control-buffers-visibility leaflet-bar");
+    L.DomEvent.disableClickPropagation(container);
 
-      this.link = L.DomUtil.create("a", "", container);
-      this.link.href = "#";
-      this.link.title = "Hide buffer layers";
+    this.link = L.DomUtil.create("a", "", container);
+    this.link.title = "Hide buffer layers";
 
-      this.img = L.DomUtil.create("img", "", this.link);
-      this.img.src = "img/eye.svg";
-      this.img.alt = "Hide";
+    this.img = L.DomUtil.create("img", "", this.link);
+    this.img.src = "img/eye.svg";
+    this.img.alt = "Hide";
 
-      L.DomEvent.on(this.link, "click", function (event) {
-        L.DomEvent.stop(event);
+    L.DomEvent.on(this.link, "click", function (event) {
+      L.DomEvent.stop(event);
 
-        if (this.visible) {
-          // Hide buffer layers
-          this.contingencyLayer.removeFrom(_map);
-          this.bufferLayer.removeFrom(_map);
+      if (this.visible) {
+        // Hide buffer layers
+        this.contingencyLayer.removeFrom(_map);
+        this.bufferLayer.removeFrom(_map);
 
-          this.link.title = "Show buffer layers";
-          this.img.src = "img/eye-slash.svg";
-          this.img.alt = "Show";
-        } else {
-          // Show buffer layers
-          this.contingencyLayer.addTo(_map);
-          this.bufferLayer.addTo(_map);
+        this.link.title = "Show buffer layers";
+        this.img.src = "img/eye-slash.svg";
+        this.img.alt = "Show";
+      } else {
+        // Show buffer layers
+        this.contingencyLayer.addTo(_map);
+        this.bufferLayer.addTo(_map);
 
-          this.bufferLayer.bringToFront();
-          this.contingencyLayer.bringToFront();
-          this.flightLayer.bringToFront();
+        this.bufferLayer.bringToFront();
+        this.contingencyLayer.bringToFront();
+        this.flightLayer.bringToFront();
 
-          this.link.title = "Hide buffer layers";
-          this.img.src = "img/eye.svg";
-          this.img.alt = "Hide";
-        }
-        this.visible = !this.visible;
-      }, this);
+        this.link.title = "Hide buffer layers";
+        this.img.src = "img/eye.svg";
+        this.img.alt = "Hide";
+      }
+      this.visible = !this.visible;
+    }, this);
 
-      return container;
-    },
-  });
+    return container;
+  },
+});
 
+function addBuffersVisibilityControl() { // To be done on map load
   map.addControl(new L.Control.BuffersVisibilityControl({
     flightLayer: flightZoneLayer,
     contingencyLayer: contingencyZoneLayer,
     bufferLayer: bufferZoneLayer,
   }));
+}
 
 
-  // Manipulating drawn shapes
-
+// Manipulating drawn shapes
+function registerEditableToggleEditEvents() { // To be done on map load
   // editable:enable and editable:disable fired by toggleEdit(), enableEdit(), disableEdit()
-  map.editTools.on("editable:enable", (event) => {
+  map.editTools.on("editable:enable", function (event) {
     if (this.currentPolygon) {
       this.currentPolygon.disableEdit();
     }
@@ -2188,10 +2207,11 @@ setTimeout(() => {
       this.fire("editable:enabled");
     }
   });
-  map.editTools.on("editable:disable", (event) => {
+
+  map.editTools.on("editable:disable", function (event) {
     delete this.currentPolygon;
   });
-}, 1000);
+}
 
 
 // Double-click shape (or buffers) toggles editing of shape
@@ -2259,11 +2279,9 @@ flightZoneLayer.on("layerremove", offDrawNewHole);
 
 
 // Ctrl + click on end of line continues drawing the line
-function continueLine(event) {
-  event.vertex.continue();
+function registerEditableVertexCtrlClickEvent() { // To be done on map load
+  map.on("editable:vertex:ctrlclick editable:vertex:metakeyclick", (event) => event.vertex.continue());
 }
-
-map.on("editable:vertex:ctrlclick editable:vertex:metakeyclick", continueLine);
 
 
 // Shift + click shape (or buffers) to delete shape, while editing shape
@@ -2324,11 +2342,13 @@ function stopDrawing() {
   map.fire("editable:drawing:end");
 }
 
-map.on("keydown", (event) => {
-  if (event.originalEvent.key == "Escape" && map.editTools.currentPolygon) {
-    stopDrawing();
-  }
-});
+function registerMapKeydownEvent() { // To be done on map load
+  map.on("keydown", function (event) {
+    if (event.originalEvent.key == "Escape" && map.editTools.currentPolygon) {
+      stopDrawing();
+    }
+  });
+}
 
 
 // Tooltip while drawing
@@ -2379,9 +2399,11 @@ function updateTooltip(event) {
   }
 }
 
-map.on("editable:drawing:start", addTooltip);
-map.on("editable:drawing:end", removeTooltip);
-map.on("editable:drawing:click", updateTooltip);
+function registerEditableTooltipEvents() { // To be done on map load
+  map.on("editable:drawing:start", addTooltip);
+  map.on("editable:drawing:end", removeTooltip);
+  map.on("editable:drawing:click", updateTooltip);
+}
 
 
 // Drawing info box
@@ -2432,7 +2454,9 @@ L.Control.DrawingInfoControl = L.Control.extend({
   },
 });
 
-map.addControl(new L.Control.DrawingInfoControl());
+function addDrawingInfoControl() { // To be done on map load
+  map.addControl(new L.Control.DrawingInfoControl());
+}
 
 
 // TODO Add delete all shapes/clear map button
@@ -3590,7 +3614,6 @@ L.Control.SettingsSidebarControl = L.Control.extend({
     L.DomEvent.disableClickPropagation(container);
 
     this.link = L.DomUtil.create("a", "", container);
-    this.link.href = "#";
     this.link.title = "Close sidebar";
 
     this.img = L.DomUtil.create("img", "", this.link);
@@ -3622,10 +3645,14 @@ L.Control.SettingsSidebarControl = L.Control.extend({
 });
 
 const settingsSidebarControl = new L.Control.SettingsSidebarControl();
-map.addControl(settingsSidebarControl);
+
+function addSettingsSidebarControl() { // To be done on map load
+  map.addControl(settingsSidebarControl);
+}
 
 // Sidebar close button
 const sidebarClose = document.getElementById("sidebarClose");
+
 sidebarClose.addEventListener("click", (event) => {
   event.preventDefault();
   event.stopPropagation();
@@ -3661,8 +3688,9 @@ const exportBtn = document.getElementById("exportButton");
 // Configure dropdowns for height reference
 [altitudeModeFlight, altitudeModeContingency, altitudeModeBuffer, altitudeMode].forEach((el) => {
   for (let i = 0; i < ALTITUDE_MODES.length; i++) {
-    if (ALTITUDE_MODES[i] === "mixed" && el !== altitudeMode)
+    if (ALTITUDE_MODES[i] === "mixed" && el !== altitudeMode) {
       continue;
+    }
 
     var option = document.createElement("option");
     option.value = ALTITUDE_MODES[i];
@@ -3915,14 +3943,19 @@ updateExportForm();
 
 
 /* Scale control */
-L.control.scale().addTo(map);
+function addScaleControl() { // To be done on map load
+  L.control.scale().addTo(map);
+}
 
 
 /* Surface height */
 
 // Show surface height of the location when clicking on the map
 const surfaceHeightManager = new SurfaceHeightManager(map);
-surfaceHeightManager.register();
+
+function addSurfaceHeightManager() { // To be done on map load
+  surfaceHeightManager.register();
+}
 
 
 /* Event forwarder */
@@ -3941,8 +3974,14 @@ const eventForwarder = new L.eventForwarder({
 });
 eventForwarder.enable();
 
-map.on("editable:drawing:start", () => { console.log("start drawing"); eventForwarder.disable(); });
-map.on("editable:drawing:end", () => { console.log("stop drawing"); eventForwarder.enable(); });
+function registerEditableSuppressEventForwarder() { // To be done on map load
+  /*
+   * When using Event forwarder, it should be disabled when drawing
+   * otherwise the drawing mode will stop (after 2-3 clicks), before it should stop
+   */
+  map.on("editable:drawing:start", () => eventForwarder.disable());
+  map.on("editable:drawing:end", () => eventForwarder.enable());
+}
 
 
 /* NOTAMS */
@@ -3956,7 +3995,11 @@ const notamFutureControl = L.control.notamFuture({
   notamProcessor: notamProcessor,
   activeGeozonesLayer: notamActiveGeozoneLayer,
   newGeozonesLayer: notamNewGeozoneLayer,
-})//.addTo(map); // FIXME: api moved, no longer accessible
+});
+
+function addNotamFutureControl() { // To be done on map load
+  notamFutureControl.addTo(map);
+}
 
 // Sync notamGeozoneLayer to geozoneOverrideLayer and hide/show NotamFutureControl when layer is hidden/shown
 notamActiveGeozoneLayer.on("add", (event) => {

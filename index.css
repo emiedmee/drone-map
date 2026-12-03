@@ -140,6 +140,10 @@ main {
   margin: 5px;
 }
 
+.leaflet-control a:hover {
+  background-color: #eeeeee;
+}
+
 .info {
   min-width: 54px;
   min-height: 54px;
