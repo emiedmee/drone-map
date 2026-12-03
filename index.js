@@ -2067,7 +2067,7 @@ setTimeout(() => {
 
       lineControl.href = "#";
       lineControl.title = "Create a new line";
-      lineControl.innerHTML = '<img src="img/vector-line.svg" alt="Line">';
+      lineControl.innerHTML = '<img src="img/polyline.svg" alt="Line">';
 
       L.DomEvent.on(lineControl, "click", function (event) {
         L.DomEvent.stop(event);
@@ -2081,7 +2081,7 @@ setTimeout(() => {
 
       polygonControl.href = "#";
       polygonControl.title = "Create a new polygon";
-      polygonControl.innerHTML = '<img src="img/draw-polygon.svg" alt="Polygon">';
+      polygonControl.innerHTML = '<img src="img/polygon.svg" alt="Polygon">';
 
       L.DomEvent.on(polygonControl, "click", function (event) {
         L.DomEvent.stop(event);
@@ -2095,7 +2095,7 @@ setTimeout(() => {
 
       circleControl.href = "#";
       circleControl.title = "Create a new circle";
-      circleControl.innerHTML = '<img src="img/vector-circle.svg" alt="Circle">';
+      circleControl.innerHTML = '<img src="img/circle.svg" alt="Circle">';
 
       L.DomEvent.on(circleControl, "click", function (event) {
         L.DomEvent.stop(event);

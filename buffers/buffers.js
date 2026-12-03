@@ -670,7 +670,7 @@ L.Control.NewLineControl = L.Control.EditControl.extend({
     position: "topleft",
     callback: map.editTools.startPolyline,
     kind: "line",
-    html: '<img src="../img/vector-line.svg" alt="Line">',
+    html: '<img src="../img/polyline.svg" alt="Line">',
   },
 });
 
@@ -679,7 +679,7 @@ L.Control.NewCircleControl = L.Control.EditControl.extend({
     position: "topleft",
     callback: map.editTools.startCircle,
     kind: "circle",
-    html: '<img src="../img/vector-circle.svg" alt="Circle">',
+    html: '<img src="../img/circle.svg" alt="Circle">',
   },
 });
 
@@ -688,7 +688,7 @@ L.Control.NewPolygonControl = L.Control.EditControl.extend({
     position: "topleft",
     callback: map.editTools.startPolygon,
     kind: "polygon",
-    html: '<img src="../img/draw-polygon.svg" alt="Polygon">',
+    html: '<img src="../img/polygon.svg" alt="Polygon">',
   },
 });
 
