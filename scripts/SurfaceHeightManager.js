@@ -30,37 +30,31 @@ class SurfaceHeightManager {
   }
 
   /**
-   * Register callback to show popup with surface height of the location when clicking on the map.
-   */
-  register() {
-    if (this.map) {
-      this.map.on("click", this.onClickCallback, this);
-    }
-  }
-
-  /**
-   * Unregister callback to stop showing popup with surface height of the location when clicking on the map.
-   */
-  unregister() {
-    if (this.map) {
-      this.map.off("click", this.onClickCallback, this);
-    }
-  }
-
-  /**
-   * Show surface height of the location when clicking on the map.
+   * Get the surface height at a given position and insert or append the height text to a popup.
    * 
-   * @param {MouseEvent} event
+   * @param {Object} mapLatLng Position in WGS84 coordinates
+   * @param {Number} mapLatLng.lat Latitude
+   * @param {Number} mapLatLng.lng Longitude
+   * @param {Popup} popup 
    */
-  onClickCallback(event) {
-    if (this.map && event.latlng) {
-      const popup = L.popup().setLatLng(event.latlng).setContent("Surface height: ---").openOn(this.map);
-      this.getHeight(event.latlng).then(height => {
-        if (height) {
-          popup.setContent(`Surface height: ${Math.round(height * 100) / 100} m`);
-        }
-      });
+  setHeightTextOnPopup(mapLatLng, popup) {
+    if (!mapLatLng || !popup) {
+      return;
     }
+
+    const baseContent = (popup.getContent() ? popup.getContent() + '<div class="separator"></div>' : "");
+    
+    // Set initial content while getting height
+    var content = baseContent + "Surface height: ---";
+    popup.setContent(content);
+
+    // Get height then set updated content
+    this.getHeight(mapLatLng).then((height) => {
+      if (height) {
+        var content = baseContent + `Surface height: ${Math.round(height * 100) / 100} m`;
+        popup.setContent(content);
+      }
+    });
   }
 
   /**

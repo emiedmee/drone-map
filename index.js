@@ -1359,18 +1359,9 @@ function onEachGeozone(feature, layer) {
   layer.on("click", (e) => {
     if (e.sourceTarget?.feature.properties && e.latlng) {
       const baseContent = popupContentGeozone(e.sourceTarget.feature.properties);
-      e.sourceTarget.setPopupContent(baseContent
-        + '<div class="separator"></div>'
-        + "Surface height: ---"
-      );
-      surfaceHeightManager.getHeight(e.latlng).then(height => {
-        if (height) {
-          e.sourceTarget.setPopupContent(baseContent
-            + '<div class="separator"></div>'
-            + `Surface height: ${Math.round(height * 100) / 100} m`
-          );
-        }
-      });
+      e.sourceTarget.setPopupContent(baseContent);
+
+      surfaceHeightManager.setHeightTextOnPopup(e.latlng, e.sourceTarget.getPopup());
     }
   });
 
@@ -1491,18 +1482,9 @@ function onEachNotamActiveGeozone(feature, layer) {
         baseContent += notamTexts.join("<br>");
       }
 
-      e.sourceTarget.setPopupContent(baseContent
-        + '<div class="separator"></div>'
-        + "Surface height: ---"
-      );
-      surfaceHeightManager.getHeight(e.latlng).then(height => {
-        if (height) {
-          e.sourceTarget.setPopupContent(baseContent
-            + '<div class="separator"></div>'
-            + `Surface height: ${Math.round(height * 100) / 100} m`
-          );
-        }
-      });
+      e.sourceTarget.setPopupContent(baseContent);
+
+      surfaceHeightManager.setHeightTextOnPopup(e.latlng, e.sourceTarget.getPopup());
     }
   });
 
@@ -1556,18 +1538,9 @@ function onEachNotamNewGeozone(feature, layer) {
   layer.on("click", (e) => {
     if (e.sourceTarget?.feature.properties && e.latlng) {
       const baseContent = popupContentNotam(e.sourceTarget.feature.properties);
-      e.sourceTarget.setPopupContent(baseContent
-        + '<div class="separator"></div>'
-        + "Surface height: ---"
-      );
-      surfaceHeightManager.getHeight(e.latlng).then(height => {
-        if (height) {
-          e.sourceTarget.setPopupContent(baseContent
-            + '<div class="separator"></div>'
-            + `Surface height: ${Math.round(height * 100) / 100} m`
-          );
-        }
-      });
+      e.sourceTarget.setPopupContent(baseContent);
+
+      surfaceHeightManager.setHeightTextOnPopup(e.latlng, e.sourceTarget.getPopup());
     }
   });
 
@@ -1810,18 +1783,9 @@ function onEachPopulationDensity(feature, layer) {
   layer.on("click", (e) => {
     if (e.sourceTarget?.feature.properties && e.latlng) {
       const baseContent = popupContentPopulationDensity(e.sourceTarget.feature.properties);
-      e.sourceTarget.setPopupContent(baseContent
-        + '<div class="separator"></div>'
-        + "Surface height: ---"
-      );
-      surfaceHeightManager.getHeight(e.latlng).then(height => {
-        if (height) {
-          e.sourceTarget.setPopupContent(baseContent
-            + '<div class="separator"></div>'
-            + `Surface height: ${Math.round(height * 100) / 100} m`
-          );
-        }
-      });
+      e.sourceTarget.setPopupContent(baseContent);
+
+      surfaceHeightManager.setHeightTextOnPopup(e.latlng, e.sourceTarget.getPopup());
     }
   });
 
@@ -3978,7 +3942,10 @@ function addPolylineMeasureControl() { // To be done on map load
 const surfaceHeightManager = new SurfaceHeightManager(map);
 
 function addSurfaceHeightManager() { // To be done on map load
-  surfaceHeightManager.register();
+  map.on("click", (event) => {
+    const popup = L.popup().setLatLng(event.latlng).openOn(map);
+    surfaceHeightManager.setHeightTextOnPopup(event.latlng, popup);
+  });
 }
 
 
