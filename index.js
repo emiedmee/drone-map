@@ -137,6 +137,9 @@ const SETTINGS = {
   widthBuffer: DEFAULT_widthBuffer,
 };
 
+var _drawingMode = false;
+var _measuringMode = false;
+
 /**************************************************/
 
 const GEOZONE_URL = "https://services3.arcgis.com/om3vWi08kAyoBbj3/ArcGIS/rest/services/Geozone_validated_Prod/FeatureServer/0/query?&f=geojson&outFields=*&returnGeometry=true&returnExceededLimitFeatures=true&" + encode("where", "status='validated'") + "&orderByFields=Shape__Area";
@@ -1085,6 +1088,10 @@ const styleHighlight = {
   weight: 4,
 };
 
+function cannotShowPopup() {
+  return _drawingMode || _measuringMode;
+}
+
 // var someLayer = L.GeoJSON(geoJsonFeatureData, {
 //   filter: whether to show a feature or not
 //   style: for general styling of the features
@@ -1355,6 +1362,13 @@ function onEachGeozone(feature, layer) {
   // Remove highlight when popup is closed (when something else is clicked or the popup is closed)
   layer.on("popupclose", (e) => resetHighlight(geozoneLayer, e.target));
 
+  // Only popup when it's allowed to show popups
+  layer.on("popupopen", (e) => {
+    if (cannotShowPopup()) {
+      e.popup.close();
+    }
+  });
+
   // When geozone is clicked, replace popup content to include the height of the clicked location
   layer.on("click", (e) => {
     if (e.sourceTarget?.feature.properties && e.latlng) {
@@ -1486,6 +1500,13 @@ function onEachNotamActiveGeozone(feature, layer) {
   // Remove highlight when popup is closed (when something else is clicked or the popup is closed)
   layer.on("popupclose", (e) => resetHighlight(notamActiveGeozoneLayer, e.target));
 
+  // Only popup when it's allowed to show popups
+  layer.on("popupopen", (e) => {
+    if (cannotShowPopup()) {
+      e.popup.close();
+    }
+  });
+
   // When geozone is clicked, replace popup content to include the height of the clicked location
   layer.on("click", (e) => {
     if (e.sourceTarget?.feature.properties && e.latlng && notamFutureControl) {
@@ -1531,6 +1552,13 @@ function onEachNotamNewGeozone(feature, layer) {
   // Remove highlight when popup is closed (when something else is clicked or the popup is closed)
   layer.on("popupclose", (e) => resetHighlight(notamNewGeozoneLayer, e.target));
 
+  // Only popup when it's allowed to show popups
+  layer.on("popupopen", (e) => {
+    if (cannotShowPopup()) {
+      e.popup.close();
+    }
+  });
+
   // When geozone is clicked, replace popup content to include the height of the clicked location
   layer.on("click", (e) => {
     if (e.sourceTarget?.feature.properties && e.latlng) {
@@ -1569,6 +1597,13 @@ function onEachRailway(feature, layer) {
   // Remove highlight when popup is closed (when something else is clicked or the popup is closed)
   layer.on("popupclose", (e) => resetHighlight(railwayLayer, e.target));
 
+  // Only popup when it's allowed to show popups
+  layer.on("popupopen", (e) => {
+    if (cannotShowPopup()) {
+      e.popup.close();
+    }
+  });
+
   if (feature.properties) {
     const props = feature.properties;
     layer.bindPopup(`Line: ${props.label}`);
@@ -1595,6 +1630,13 @@ function onEachCellTower(feature, layer) {
   layer.on("popupopen", (e) => highlightFeature(e.target, true));
   // Remove highlight when popup is closed (when something else is clicked or the popup is closed)
   layer.on("popupclose", (e) => resetHighlight(cellTowerLayer, e.target));
+
+  // Only popup when it's allowed to show popups
+  layer.on("popupopen", (e) => {
+    if (cannotShowPopup()) {
+      e.popup.close();
+    }
+  });
 
   var text = "<b>Cell Tower</b>";
 
@@ -1642,6 +1684,13 @@ function onEachWindTurbine(feature, layer) {
   // Remove highlight when popup is closed (when something else is clicked or the popup is closed)
   layer.on("popupclose", (e) => resetHighlight(windTurbineLayer, e.target));
 
+  // Only popup when it's allowed to show popups
+  layer.on("popupopen", (e) => {
+    if (cannotShowPopup()) {
+      e.popup.close();
+    }
+  });
+
   var text = "<b>Wind Turbine</b>";
 
   if (feature.properties) {
@@ -1688,6 +1737,13 @@ function onEachObstacle(feature, layer) {
   layer.on("popupopen", (e) => highlightFeature(e.target, true));
   // Remove highlight when popup is closed (when something else is clicked or the popup is closed)
   layer.on("popupclose", (e) => resetHighlight(obstacleLayer, e.target));
+
+  // Only popup when it's allowed to show popups
+  layer.on("popupopen", (e) => {
+    if (cannotShowPopup()) {
+      e.popup.close();
+    }
+  });
 
   var text = "<b>Obstacle</b>";
 
@@ -1775,6 +1831,13 @@ function onEachPopulationDensity(feature, layer) {
   layer.on("popupopen", (e) => highlightFeature(e.target, false));
   // Remove highlight when popup is closed (when something else is clicked or the popup is closed)
   layer.on("popupclose", (e) => resetHighlight(populationDensityLayer, e.target));
+
+  // Only popup when it's allowed to show popups
+  layer.on("popupopen", (e) => {
+    if (cannotShowPopup()) {
+      e.popup.close();
+    }
+  });
 
   // When population density square is clicked, replace popup content to include the height of the clicked location
   layer.on("click", (e) => {
@@ -2086,6 +2149,10 @@ L.Control.EditControl = L.Control.extend({
 
 function addEditControl() { // To be done on map load
   map.addControl(new L.Control.EditControl());
+
+  // Toggle "drawingMode" flag to disable popups during drawing
+  map.on("editable:drawing:start", () => _drawingMode = true);
+  map.on("editable:drawing:end", () => _drawingMode = false);
 }
 
 
@@ -3928,6 +3995,9 @@ const polylineMeasure = L.control.polylineMeasure({
 function addPolylineMeasureControl() { // To be done on map load
   polylineMeasure.addTo(map);
 
+  // Toggle "measuringMode" flag to disable popups during measuring
+  map.on("polylinemeasure:toggle", () => _measuringMode = polylineMeasure._measuring);
+
   // // Disable measuring when starting to draw
   // map.on("editable:drawing:start", () => { if (polylineMeasure._measuring) polylineMeasure._toggleMeasure(); });
 }
@@ -3940,8 +4010,10 @@ const surfaceHeightManager = new SurfaceHeightManager(map);
 
 function addSurfaceHeightManager() { // To be done on map load
   map.on("click", (event) => {
-    const popup = L.popup().setLatLng(event.latlng).openOn(map);
-    surfaceHeightManager.setHeightTextOnPopup(event.latlng, popup);
+    if (!cannotShowPopup()) {
+      const popup = L.popup().setLatLng(event.latlng).openOn(map);
+      surfaceHeightManager.setHeightTextOnPopup(event.latlng, popup);
+    }
   });
 }
 
