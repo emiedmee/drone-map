@@ -859,7 +859,7 @@ function parseNotamDate(date) {
 /**
  * @param {Object} properties properties of the Feature
  */
-function popupContentNotam(properties) {
+function popupContentSingleNotam(properties) {
   if (properties) {
     var text = `<b>NOTAM ${properties.notamId}</b>`;
     text += `<br>Lower limit: ${parseHeight(properties.lowerLimit, properties.lowerLimitUnit)} ${properties.lowerLimitRef}`;
@@ -877,6 +877,24 @@ function popupContentNotam(properties) {
   }
 }
 /**
+ * @param {Object} properties properties of the Feature
+ */
+function popupContentNotams(properties) {
+  var content = popupContentGeozone(properties);
+
+  var activeNotams = getActiveNotamsForGeozone(properties.name, notamFutureControl.getCurrentDate());
+  if (activeNotams.length > 0) {
+    var notamTexts = [];
+    activeNotams.forEach(notam => {
+      notamTexts.push(popupContentSingleNotam(notam.attributes));
+    });
+    content += '<div class="separator"></div>';
+    content += notamTexts.join("<br>");
+  }
+
+  return content;
+}
+/**
  * @param {Feature} feature
  * @param {L.Layer} layer
  */
@@ -889,17 +907,7 @@ function onEachNotamActiveGeozone(feature, layer) {
   // When geozone is clicked, replace popup content to include the height of the clicked location
   layer.on("click", (e) => {
     if (e.sourceTarget?.feature.properties && e.latlng && notamFutureControl) {
-      var baseContent = popupContentGeozone(e.sourceTarget.feature.properties);
-      var activeNotams = getActiveNotamsForGeozone(e.sourceTarget.feature.properties.name, notamFutureControl.getCurrentDate());
-      if (activeNotams.length > 0) {
-        var notamTexts = [];
-        activeNotams.forEach(notam => {
-          notamTexts.push(popupContentNotam(notam.attributes));
-        });
-        baseContent += '<div class="separator"></div>';
-        baseContent += notamTexts.join("<br>");
-      }
-
+      const baseContent = popupContentNotams(e.sourceTarget.feature.properties);
       e.sourceTarget.setPopupContent(baseContent);
 
       surfaceHeightManager.setHeightTextOnPopup(e.latlng, e.sourceTarget.getPopup());
@@ -908,18 +916,7 @@ function onEachNotamActiveGeozone(feature, layer) {
 
   // Set default popup content
   if (feature.properties && notamFutureControl) {
-    const props = feature.properties;
-    var text = popupContentGeozone(props);
-
-    var activeNotams = getActiveNotamsForGeozone(props.name, notamFutureControl.getCurrentDate());
-    if (activeNotams.length > 0) {
-      var notamTexts = [];
-      activeNotams.forEach(notam => {
-        notamTexts.push(popupContentNotam(notam.attributes));
-      });
-      text += '<div class="separator"></div>';
-      text += notamTexts.join("<br>");
-    }
+    var text = popupContentNotams(feature.properties);
     layer.bindPopup(text);
   }
 }
@@ -955,7 +952,7 @@ function onEachNotamNewGeozone(feature, layer) {
   // When geozone is clicked, replace popup content to include the height of the clicked location
   layer.on("click", (e) => {
     if (e.sourceTarget?.feature.properties && e.latlng) {
-      const baseContent = popupContentNotam(e.sourceTarget.feature.properties);
+      const baseContent = popupContentSingleNotam(e.sourceTarget.feature.properties);
       e.sourceTarget.setPopupContent(baseContent);
 
       surfaceHeightManager.setHeightTextOnPopup(e.latlng, e.sourceTarget.getPopup());
@@ -964,7 +961,7 @@ function onEachNotamNewGeozone(feature, layer) {
 
   // Set default popup content
   if (feature.properties) {
-    layer.bindPopup(popupContentNotam(feature.properties));
+    layer.bindPopup(popupContentSingleNotam(feature.properties));
   }
 }
 /* pointToLayerNotamNewGeozone(point, latlng) */
