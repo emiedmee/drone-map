@@ -2004,6 +2004,7 @@ map.on("load", (event) => {
   addSettingsSidebarControl();
   addScaleControl();
   addPolylineMeasureControl();
+  addPolylineMeasurePopulationDensityHack();
   addSurfaceHeightManager();
   registerEditableSuppressEventForwarder();
   //addNotamFutureControl(); // FIXME: api moved, no longer accessible
@@ -4000,6 +4001,23 @@ function addPolylineMeasureControl() { // To be done on map load
 
   // // Disable measuring when starting to draw
   // map.on("editable:drawing:start", () => { if (polylineMeasure._measuring) polylineMeasure._toggleMeasure(); });
+}
+
+function addPolylineMeasurePopulationDensityHack() {
+  // FIXME
+  // Hack: Hide PopulationDensityLayer when starting measurement and stop measuring when showing PopulationDensityLayer
+  //  because there is a problem with this layer that it sometimes does not propagate clicks, but sometimes it doesn't receive clicks
+  map.on("polylinemeasure:toggle", () => {
+    if (polylineMeasure._measuring) {
+      map.removeLayer(populationDensityLayer);
+      styleOverlayCheckboxes();
+    }
+  });
+  populationDensityLayer.on("add", () => {
+    if (polylineMeasure._measuring) {
+      polylineMeasure._toggleMeasure();
+    }
+  });
 }
 
 
