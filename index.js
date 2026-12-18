@@ -3874,17 +3874,7 @@ async function handleFileUpload(fileList) {
         console.warn("Empty JSON file");
         return;
       }
-      const datasets = JSON.parse(fileReader.result);
-      datasets.forEach((/** @type {Dataset} */ dataset) => {
-        datasetsDB.addJob({
-          type: EJobType.UpdateDataset,
-          params: {
-            name: dataset.name,
-            validTimeHours: (dataset.validUntil - dataset.validFrom) / 3600000,
-            value: dataset.value,
-          },
-        });
-      });
+      uploadIndexedDB(fileReader.result);
     });
     fileReader.readAsText(file);
   } else {
@@ -4989,3 +4979,46 @@ loadHighVoltageLines();
 loadCellTowers();
 loadWindTurbines();
 loadObstacles();
+
+/**
+ * Download all IndexedDB datasets into a JSON file
+ */
+function downloadIndexedDB() {
+  datasetsDB.addJob({
+    type: EJobType.GetAllDatasets,
+    callback: (result) => {
+      console.log("Exported all datasets");
+      var indexedDB = JSON.stringify(result);
+
+      var file = new Blob([indexedDB], { type: "application/json" });
+
+      var date = new Date();
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = "IndexedDB_" + date.getFullYear() + date.getMonth() + date.getDay() + ".json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    },
+  });
+}
+
+/**
+ * Process manually uploaded IndexedDB.json file
+ * @param {String} fileContent 
+ */
+function uploadIndexedDB(fileContent) {
+  const datasets = JSON.parse(fileContent);
+  datasets.forEach((/** @type {Dataset} */ dataset) => {
+    if (dataset.validUntil > Date.now()) {
+      datasetsDB.addJob({
+        type: EJobType.UpdateDataset,
+        params: {
+          name: dataset.name,
+          validTimeHours: (dataset.validUntil - Date.now()) / (1000 * 60 * 60),
+          value: dataset.value,
+        },
+      });
+    }
+  });
+  console.log("Manually uploaded datasets");
+}
